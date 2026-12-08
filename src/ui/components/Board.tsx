@@ -4,7 +4,7 @@ import type { Element, TrapKind } from '../../engine/types';
 import { ELEMENT_COLOR, ELEMENT_ON_COLOR } from '../art/colors';
 import { TRAP_PATHS, ZODIAC_PATHS } from '../art/glyphs';
 import { useLang } from '../hooks/useLang';
-import { BOARD, SIGN_SPAN, kitePath, pieceSpots, polar, readableTurn, signAngle, wedgePath, type MovePreview } from './boardGeometry';
+import { BOARD, SIGN_SPAN, TILT, VIEW, kitePath, onBoard, pieceSpots, signAngle, trapSpot, wallPath, wedgePath, type MovePreview } from './boardGeometry';
 import { PieceToken } from './Piece';
 import styles from './Board.module.css';
 
@@ -52,9 +52,18 @@ const STAR_SHORT: [number, Element][] = [
   [45, 'water'],
 ];
 
+/** A sign's colour in shadow, for the board's side. */
+const sideColour = (el: Element) => `color-mix(in srgb, ${ELEMENT_COLOR[el]} 68%, #000)`;
+
+/** The section of the ring for a sign, slightly inset (outlines on top of it). */
+const inset = (sign: number, by: number) => wedgePath(BOARD.ringInner + by, BOARD.ringOuter - by, signAngle(sign) - SIGN_SPAN / 2 + by / 4, signAngle(sign) + SIGN_SPAN / 2 - by / 4);
+
+/**
+ * The board as a disc on the table: the twelve signs round a cream disc with the compass
+ * star, its side and shadow in front, the pieces standing on the track.
+ */
 export function Board({ pieces = [], traps = [], activeId, selectable = [], onSelectSign, className, movePreview }: BoardProps) {
   const { t, lang } = useLang();
-  const half = BOARD.half;
   // Slide a piece only when it moves to a neighbouring sign; a longer jump (a skip, a big push)
   // would cut straight across the disc, so it moves at once.
   const lastSign = useRef(new Map<string | number, number>());
@@ -73,6 +82,7 @@ export function Board({ pieces = [], traps = [], activeId, selectable = [], onSe
   const uid = useId().replace(/:/g, '');
   const shade = `ring-shade-${uid}`;
   const blur = `board-blur-${uid}`;
+  const R = BOARD.ringOuter;
 
   const pick = (sign: number) => onSelectSign?.(sign);
   const onKey = (sign: number) => (e: KeyboardEvent) => {
@@ -84,7 +94,7 @@ export function Board({ pieces = [], traps = [], activeId, selectable = [], onSe
 
   return (
     <svg
-      viewBox={`${-half} ${-half} ${half * 2} ${half * 2}`}
+      viewBox={`${VIEW.x} ${VIEW.y} ${VIEW.w} ${VIEW.h}`}
       className={[styles.board, className].filter(Boolean).join(' ')}
       role="group"
       aria-label={t('board.label')}
@@ -92,33 +102,31 @@ export function Board({ pieces = [], traps = [], activeId, selectable = [], onSe
     >
       <defs>
         {/* Across the ring: lighter at the inner edge, darker towards the rim, so the ring reads as raised. */}
-        <radialGradient id={shade} gradientUnits="userSpaceOnUse" cx={0} cy={0} r={BOARD.rim}>
-          <stop offset={BOARD.ringInner / BOARD.rim} stopColor="#fff" stopOpacity={0.2} />
-          <stop offset={BOARD.trackLine / BOARD.rim} stopColor="#fff" stopOpacity={0} />
-          <stop offset={BOARD.trackLine / BOARD.rim} stopColor="#000" stopOpacity={0} />
-          <stop offset={BOARD.ringOuter / BOARD.rim} stopColor="#000" stopOpacity={0.16} />
+        <radialGradient id={shade} gradientUnits="userSpaceOnUse" cx={0} cy={0} r={R} gradientTransform={`scale(1 ${TILT})`}>
+          <stop offset={BOARD.ringInner / R} stopColor="#fff" stopOpacity={0.18} />
+          <stop offset={BOARD.trackLine / R} stopColor="#fff" stopOpacity={0} />
+          <stop offset={BOARD.trackLine / R} stopColor="#000" stopOpacity={0} />
+          <stop offset={1} stopColor="#000" stopOpacity={0.14} />
         </radialGradient>
-        <filter id={blur} x="-20%" y="-20%" width="140%" height="140%">
-          <feGaussianBlur stdDeviation={16} />
+        <filter id={blur} x="-20%" y="-30%" width="140%" height="160%">
+          <feGaussianBlur stdDeviation={14} />
         </filter>
       </defs>
 
-      {/* The board as an object on the table: a soft shadow, then the thickness of its slab under the rim */}
-      <circle cy={BOARD.shadow} r={BOARD.rim + 6} fill="var(--ink)" opacity={0.2} filter={`url(#${blur})`} aria-hidden="true" />
-      <circle cy={BOARD.slab} r={BOARD.rim} fill="var(--ink)" aria-hidden="true" />
-      <circle cy={BOARD.slab / 2} r={BOARD.rim} fill="#2b2622" aria-hidden="true" />
+      {/* Its shadow on the table, then its side under the near edge, each sign's colour in shadow */}
+      <ellipse cy={BOARD.wall + 10} rx={R + 12} ry={(R + 12) * TILT} fill="var(--ink)" opacity={0.22} filter={`url(#${blur})`} aria-hidden="true" />
+      <g aria-hidden="true">
+        {SIGNS.map((id, sign) => {
+          const d = wallPath(R, signAngle(sign) - SIGN_SPAN / 2, signAngle(sign) + SIGN_SPAN / 2, BOARD.wall);
+          return d ? <path key={id} d={d} style={{ fill: sideColour(elementOfSign(sign)) }} stroke="var(--ink)" strokeWidth={3} strokeLinejoin="round" /> : null;
+        })}
+      </g>
 
       {/* Sign segments */}
       {SIGNS.map((id, sign) => {
         const element = elementOfSign(sign);
         const mid = signAngle(sign);
-        // Name and glyph follow the ring; on the lower half they turn round so they never read upside down,
-        // and swap places so the glyph is always above the name as you read it.
-        const { turn, flipped } = readableTurn(mid);
-        const [nx, ny] = polar(flipped ? BOARD.glyphR : BOARD.nameR, mid);
-        const [gx, gy] = polar(flipped ? BOARD.nameR : BOARD.glyphR, mid);
         const canPick = selectable.includes(sign) && !!onSelectSign;
-        const ink = ELEMENT_ON_COLOR[element];
         const label = t('board.signLabel', { sign: t(`sign.${id}`), element: t(`element.${element}`) });
         return (
           <g
@@ -131,44 +139,9 @@ export function Board({ pieces = [], traps = [], activeId, selectable = [], onSe
             onClick={canPick ? () => pick(sign) : undefined}
             onKeyDown={canPick ? onKey(sign) : undefined}
           >
-            <path
-              d={wedgePath(BOARD.ringInner, BOARD.ringOuter, mid - SIGN_SPAN / 2, mid + SIGN_SPAN / 2)}
-              fill={ELEMENT_COLOR[element]}
-              stroke="var(--bg)"
-              strokeWidth={4}
-            />
-            <path
-              d={wedgePath(BOARD.ringInner, BOARD.ringOuter, mid - SIGN_SPAN / 2, mid + SIGN_SPAN / 2)}
-              fill={`url(#${shade})`}
-              pointerEvents="none"
-            />
-            <path
-              d={ZODIAC_PATHS[id]}
-              pointerEvents="none"
-              transform={`rotate(${turn} ${gx} ${gy}) translate(${gx - BOARD.glyphSize / 2} ${gy - BOARD.glyphSize / 2}) scale(${BOARD.glyphSize / 100})`}
-              fill="none"
-              stroke={ink}
-              strokeWidth={9}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-            <text
-              x={nx}
-              y={ny}
-              transform={`rotate(${turn} ${nx} ${ny})`}
-              className={styles.signName}
-              fill={ink}
-              textAnchor="middle"
-              dominantBaseline="central"
-            >
-              {t(`sign.${id}`)}
-            </text>
-            {canPick && (
-              <path
-                d={wedgePath(BOARD.ringInner + 6, BOARD.ringOuter - 6, mid - SIGN_SPAN / 2 + 1.2, mid + SIGN_SPAN / 2 - 1.2)}
-                className={styles.pickOutline}
-              />
-            )}
+            <path d={wedgePath(BOARD.ringInner, R, mid - SIGN_SPAN / 2, mid + SIGN_SPAN / 2)} fill={ELEMENT_COLOR[element]} stroke="var(--bg)" strokeWidth={4} />
+            <path d={wedgePath(BOARD.ringInner, R, mid - SIGN_SPAN / 2, mid + SIGN_SPAN / 2)} fill={`url(#${shade})`} pointerEvents="none" />
+            {canPick && <path d={inset(sign, 6)} className={styles.pickOutline} />}
           </g>
         );
       })}
@@ -178,32 +151,20 @@ export function Board({ pieces = [], traps = [], activeId, selectable = [], onSe
         <g className={styles.movePreview} aria-hidden="true">
           {movePreview.path.map((sign) => {
             const mid = signAngle(sign);
-            return <path key={`p${sign}`} d={wedgePath(BOARD.trackLine + 2, BOARD.ringOuter - 2, mid - SIGN_SPAN / 2 + 1, mid + SIGN_SPAN / 2 - 1)} className={styles.movePath} />;
+            return <path key={`p${sign}`} d={wedgePath(BOARD.trackLine + 2, R - 2, mid - SIGN_SPAN / 2 + 1, mid + SIGN_SPAN / 2 - 1)} className={styles.movePath} />;
           })}
-          {movePreview.boostLand !== undefined && (
-            <path
-              d={wedgePath(BOARD.ringInner + 5, BOARD.ringOuter - 5, signAngle(movePreview.boostLand) - SIGN_SPAN / 2 + 1.5, signAngle(movePreview.boostLand) + SIGN_SPAN / 2 - 1.5)}
-              className={styles.moveBoost}
-            />
-          )}
-          <path
-            d={wedgePath(BOARD.ringInner + 5, BOARD.ringOuter - 5, signAngle(movePreview.land) - SIGN_SPAN / 2 + 1.5, signAngle(movePreview.land) + SIGN_SPAN / 2 - 1.5)}
-            className={styles.moveLand}
-          />
+          {movePreview.boostLand !== undefined && <path d={inset(movePreview.boostLand, 5)} className={styles.moveBoost} />}
+          <path d={inset(movePreview.land, 5)} className={styles.moveLand} />
           {movePreview.danger.map((sign) => (
-            <path
-              key={`d${sign}`}
-              d={wedgePath(BOARD.ringInner + 5, BOARD.ringOuter - 5, signAngle(sign) - SIGN_SPAN / 2 + 1.5, signAngle(sign) + SIGN_SPAN / 2 - 1.5)}
-              className={styles.moveDanger}
-            />
+            <path key={`d${sign}`} d={inset(sign, 5)} className={styles.moveDanger} />
           ))}
         </g>
       )}
 
-      {/* Track line, rim and the edge of the disc */}
-      <circle r={BOARD.trackLine} fill="none" stroke="var(--bg)" strokeWidth={2} opacity={0.6} pointerEvents="none" />
-      <circle r={(BOARD.ringOuter + BOARD.rim) / 2} fill="none" stroke="var(--ink)" strokeWidth={BOARD.rim - BOARD.ringOuter} />
-      <circle r={BOARD.disc} fill="var(--cream)" stroke="var(--ink)" strokeWidth={4} />
+      {/* Track line, the board's edge and the cream disc */}
+      <ellipse rx={BOARD.trackLine} ry={BOARD.trackLine * TILT} fill="none" stroke="var(--bg)" strokeWidth={2} opacity={0.6} pointerEvents="none" />
+      <ellipse rx={R} ry={R * TILT} fill="none" stroke="var(--ink)" strokeWidth={6} pointerEvents="none" />
+      <ellipse rx={BOARD.disc} ry={BOARD.disc * TILT} fill="var(--cream)" stroke="var(--ink)" strokeWidth={4} />
 
       {/* Compass star */}
       <g stroke="var(--ink)" strokeWidth={3} strokeLinejoin="round">
@@ -214,29 +175,46 @@ export function Board({ pieces = [], traps = [], activeId, selectable = [], onSe
           <path key={deg} d={kitePath(deg, 228, 40, 40)} fill={ELEMENT_COLOR[el]} />
         ))}
       </g>
-      <circle r={58} fill="var(--bg)" stroke="var(--ink)" strokeWidth={4} />
-      <circle r={45} fill="var(--ink)" />
+      <ellipse rx={58} ry={58 * TILT} fill="var(--bg)" stroke="var(--ink)" strokeWidth={4} />
+      <ellipse rx={45} ry={45 * TILT} fill="var(--ink)" />
 
-      {/* Start marker: an arrow along the rim over Aries, pointing the way round */}
+      {/* Glyph and name of each sign, standing upright */}
+      <g pointerEvents="none" aria-hidden="true">
+        {SIGNS.map((id, sign) => {
+          const element = elementOfSign(sign);
+          const [x, y] = onBoard(BOARD.labelR, signAngle(sign));
+          const g = BOARD.glyphSize;
+          const ink = ELEMENT_ON_COLOR[element];
+          return (
+            <g key={id}>
+              <path
+                d={ZODIAC_PATHS[id]}
+                transform={`translate(${x - g / 2} ${y - g + 4}) scale(${g / 100})`}
+                fill="none"
+                stroke={ink}
+                strokeWidth={10}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <text x={x} y={y + 20} className={styles.signName} fill={ink} textAnchor="middle">
+                {t(`sign.${id}`)}
+              </text>
+            </g>
+          );
+        })}
+      </g>
+
+      {/* Start marker: an arrow along the edge over Aries, pointing the way round */}
       <StartMarker label={t('board.start')} />
 
       {/* Traps on the inner edge of their sign */}
       {traps.map((trap) => {
-        const [x, y] = polar(BOARD.trapR, signAngle(trap.sign));
+        const [x, y] = trapSpot(trap.sign);
         const s = BOARD.trapSize;
         const label = t('trap.label', { trap: t(`trap.${trap.kind}`), sign: t(`sign.${SIGNS[trap.sign % BOARD_SIZE]!}`) });
         return (
           <g key={`trap-${trap.sign}`} className={styles.trap} role="img" aria-label={label} data-trap={trap.kind}>
-            <rect
-              x={x - s}
-              y={y - s}
-              width={s * 2}
-              height={s * 2}
-              transform={`rotate(45 ${x} ${y})`}
-              fill="var(--ink)"
-              stroke={ELEMENT_COLOR[trap.owner]}
-              strokeWidth={5}
-            />
+            <rect x={x - s} y={y - s} width={s * 2} height={s * 2} transform={`rotate(45 ${x} ${y})`} fill="var(--ink)" stroke={ELEMENT_COLOR[trap.owner]} strokeWidth={5} />
             <path
               d={TRAP_PATHS[trap.kind]}
               transform={`translate(${x - 12} ${y - 12}) scale(0.24)`}
@@ -249,9 +227,10 @@ export function Board({ pieces = [], traps = [], activeId, selectable = [], onSe
         );
       })}
 
-      {/* Pieces on the track */}
+      {/* Pieces standing on the track, each with a small shadow */}
       {pieces.map((p) => {
         const [x, y] = spots.get(p.id)!;
+        const r = BOARD.pieceSize;
         return (
           <g
             key={p.id}
@@ -260,7 +239,8 @@ export function Board({ pieces = [], traps = [], activeId, selectable = [], onSe
             style={{ transform: `translate(${x}px, ${y}px)` }}
           >
             <title>{t('piece.label', { element: t(`element.${p.element}`) })}</title>
-            <PieceToken element={p.element} x={0} y={0} r={BOARD.pieceSize} active={p.id === activeId} />
+            <ellipse cy={r * 1.05} rx={r * 1.05} ry={r * 0.36} fill="var(--ink)" opacity={0.25} />
+            <PieceToken element={p.element} x={0} y={0} r={r} active={p.id === activeId} />
           </g>
         );
       })}
@@ -272,17 +252,17 @@ function StartMarker({ label }: { label: string }) {
   const r = BOARD.startR;
   const a0 = signAngle(0) - 13;
   const a1 = signAngle(0) + 13;
-  const [x0, y0] = polar(r, a0);
-  const [x1, y1] = polar(r, a1);
-  // Arrow head at the clockwise end, pointing along the tangent.
-  const [hx, hy] = polar(r, a1 + 2.2);
-  const [bx1, by1] = polar(r - 11, a1 - 1.2);
-  const [bx2, by2] = polar(r + 11, a1 - 1.2);
+  const [x0, y0] = onBoard(r, a0);
+  const [x1, y1] = onBoard(r, a1);
+  // Arrow head at the clockwise end, pointing along the edge.
+  const [hx, hy] = onBoard(r, a1 + 2.6);
+  const [bx1, by1] = onBoard(r - 16, a1 - 1.4);
+  const [bx2, by2] = onBoard(r + 16, a1 - 1.4);
   return (
     <g className={styles.start} aria-hidden="true">
-      <path d={`M${x0} ${y0} A${r} ${r} 0 0 1 ${x1} ${y1}`} fill="none" stroke="var(--ink)" strokeWidth={5} strokeLinecap="round" />
+      <path d={`M${x0} ${y0} A${r} ${r * TILT} 0 0 1 ${x1} ${y1}`} fill="none" stroke="var(--ink)" strokeWidth={5} strokeLinecap="round" />
       <path d={`M${hx} ${hy} L${bx1} ${by1} L${bx2} ${by2} Z`} fill="var(--ink)" stroke="var(--ink)" strokeWidth={3} strokeLinejoin="round" />
-      <text x={0} y={-r - 14} textAnchor="middle" className={styles.startLabel}>
+      <text x={0} y={-r * TILT - 14} textAnchor="middle" className={styles.startLabel}>
         {label}
       </text>
     </g>

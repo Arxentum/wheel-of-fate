@@ -1,5 +1,6 @@
 import { FOREVER, faceKey, roundOrder, signOf, type GameState, type PlayerId } from '../../../engine';
 import { ELEMENT_COLOR } from '../../art/colors';
+import { CardArt } from '../../components/CardArt';
 import { Piece } from '../../components/Piece';
 import { renderFace } from '../../game/cardText';
 import { signName } from '../../game/logText';
@@ -53,6 +54,8 @@ export function PlayerPanel({ s, id, active, targetable = false, onTarget, onVie
   const cooldown = p.lastSkillTurn !== null && p.lastSkillTurn >= p.turnNo - (active ? 1 : 0);
   const used = p.major === 'world' && p.onceUsed[p.orientation];
   const { statuses, immune } = activeStatuses(s, id);
+  // "You" stays by the name; who else plays a seat (computer, player) goes on the bottom line.
+  const you = p.controller === 'human' && s.players.filter((x) => x.controller === 'human').length === 1;
 
   return (
     <article
@@ -73,15 +76,16 @@ export function PlayerPanel({ s, id, active, targetable = false, onTarget, onVie
           })}
         </div>
       )}
+      {/* The character card, face up in front of the player (upside down while reversed). */}
+      <span className={styles.seatCard} data-side={p.orientation} aria-hidden="true">
+        <CardArt id={p.major} alt="" />
+      </span>
+
+      <div className={styles.seatBody}>
       <header className={styles.playerHead}>
-        <Piece element={p.element} size={28} active={active} />
+        <Piece element={p.element} size={24} active={active} />
         <span className={styles.playerName}>{t(`player.${p.element}`)}</span>
-        <span className={styles.playerTag}>{tagFor(t, s, id)}</span>
-        {first && (
-          <span className={styles.firstMark} title={t('game.firstPlayer')}>
-            {t('game.firstShort')}
-          </span>
-        )}
+        {you && <span className={styles.playerTag}>{t('tag.you')}</span>}
         {targetable && onTarget && (
           <button type="button" className={styles.targetButton} onClick={onTarget}>
             {t('game.chooseThis')}
@@ -89,8 +93,11 @@ export function PlayerPanel({ s, id, active, targetable = false, onTarget, onVie
         )}
         <span className={styles.headStats}>
           <span className={styles.fpValue} title={t('game.fpTitle')}>
+            <svg viewBox="0 0 20 20" width={15} height={15} aria-hidden="true">
+              <circle cx={10} cy={10} r={8} fill="var(--earth)" stroke="var(--ink)" strokeWidth={2.2} />
+              <circle cx={10} cy={10} r={4} fill="none" stroke="var(--ink)" strokeWidth={1.4} />
+            </svg>
             {p.fp}
-            <small>{t('game.fp')}</small>
           </span>
           <span className={styles.handCount} title={t('game.handTitle')}>
             <span className={styles.miniBack} aria-hidden="true" />
@@ -98,19 +105,6 @@ export function PlayerPanel({ s, id, active, targetable = false, onTarget, onVie
           </span>
         </span>
       </header>
-
-      <div className={styles.playerStats}>
-        <div className={styles.where}>
-          <span className={styles.sign}>{signName(t, signOf(p.progress))}</span>
-          <span className={styles.lap}>{finished ? t('game.finished') : t('game.lap', { lap, laps: s.config.laps })}</span>
-          <span className={styles.track} aria-hidden="true">
-            <span style={{ width: `${Math.min(100, (p.progress / finish) * 100)}%`, background: ELEMENT_COLOR[p.element] }} />
-            {Array.from({ length: s.config.laps - 1 }, (_, i) => (
-              <i key={i} style={{ left: `${((i + 1) / s.config.laps) * 100}%` }} />
-            ))}
-          </span>
-        </div>
-      </div>
 
       <div className={styles.charRow}>
       <button type="button" className={styles.character} onClick={onViewCharacter} title={t('game.viewCard')}>
@@ -123,24 +117,46 @@ export function PlayerPanel({ s, id, active, targetable = false, onTarget, onVie
           {used ? t('game.skillUsed') : cooldown ? t('game.skillCooldown') : t('game.skillReady')}
         </span>
       </button>
+      </div>
 
-      {(statuses.length > 0 || immune) && (
-        // A tap opens the character card with every status explained (no hover on a tablet).
-        <button type="button" className={styles.statuses} onClick={onViewCharacter} title={t('game.viewCard')}>
-          {statuses.map((st) => (
-            <span key={st.kind} className={st.kind === 'shielded' ? styles.statusGood : styles.statusBad} title={statusDesc(t, s, st.kind, st.amount)}>
-              {t(`status.${st.kind}`)}
-              {/* During your own turn, mark what only starts next turn. Off turn, everything shown is for your next turn. */}
-              {active && st.kind !== 'shielded' && st.until < FOREVER && st.from > p.turnNo && <small>{t('game.statusNext')}</small>}
-            </span>
-          ))}
-          {immune && (
-            <span className={styles.statusGood} title={statusDesc(t, s, 'trapImmune')}>
-              {t('status.trapImmune')}
-            </span>
-          )}
-        </button>
-      )}
+      <div className={styles.seatWhere}>
+        <span className={styles.sign}>{signName(t, signOf(p.progress))}</span>
+        <span>{finished ? t('game.finished') : t('game.lap', { lap, laps: s.config.laps })}</span>
+        {!you && (
+          // Who plays this seat, as an icon: a screen for the computer, a person for another player.
+          <span className={styles.seatWho} role="img" aria-label={tagFor(t, s, id)} title={tagFor(t, s, id)}>
+            <svg viewBox="0 0 16 16" width={14} height={14} aria-hidden="true">
+              {p.controller === 'computer' ? (
+                <path d="M2 3 H14 V11 H2 Z M5.5 14.5 H10.5 M8 11 V14.5" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinejoin="round" />
+              ) : (
+                <path d="M8 2.2 A2.8 2.8 0 1 1 7.99 2.2 Z M2.5 14.5 C3.2 10.2 12.8 10.2 13.5 14.5" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" />
+              )}
+            </svg>
+          </span>
+        )}
+        {first && (
+          <span className={styles.firstMark} title={t('game.firstPlayer')}>
+            {t('game.firstShort')}
+          </span>
+        )}
+        {(statuses.length > 0 || immune) && (
+          // A tap opens the character card with every status explained (no hover on a tablet).
+          <button type="button" className={styles.statuses} onClick={onViewCharacter} title={t('game.viewCard')}>
+            {statuses.map((st) => (
+              <span key={st.kind} className={st.kind === 'shielded' ? styles.statusGood : styles.statusBad} title={statusDesc(t, s, st.kind, st.amount)}>
+                {t(`status.${st.kind}`)}
+                {/* During your own turn, mark what only starts next turn. Off turn, everything shown is for your next turn. */}
+                {active && st.kind !== 'shielded' && st.until < FOREVER && st.from > p.turnNo && <small>{t('game.statusNext')}</small>}
+              </span>
+            ))}
+            {immune && (
+              <span className={styles.statusGood} title={statusDesc(t, s, 'trapImmune')}>
+                {t('status.trapImmune')}
+              </span>
+            )}
+          </button>
+        )}
+      </div>
       </div>
     </article>
   );

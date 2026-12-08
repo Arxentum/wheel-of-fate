@@ -661,5 +661,7 @@
   "game.pause": "Pause the playback",
   "game.resume": "Resume the playback",
   "race.label": "Progress to the finish: {list}",
-  "race.item": "{player} {n|space|spaces}"
+  "race.item": "{player} {n|space|spaces}",
+  "game.logMore": "Show all",
+  "game.logLess": "Fold"
 }

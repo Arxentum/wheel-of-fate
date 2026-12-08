@@ -108,45 +108,103 @@ html[lang='zh-Hant'] .brandName {
 }
 
 .main {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(600px, 52%);
-  gap: 16px;
+  container-type: size;
   padding: 12px 16px;
   min-height: 0;
 }
 
-.boardCol {
+/*
+ * The table (the board and the hand in front of it) gets the room the board needs: as wide
+ * as the height allows (the board is 0.615 of its width tall, the hand tray under it), never
+ * past 66% of the width, always leaving the rail its width. The rail takes the rest.
+ */
+.mainGrid {
+  height: 100%;
+  display: grid;
+  column-gap: 16px;
+  --rail: 400px;
+  --mini-base: 86px;
+  --tray-h: calc(var(--mini-base) * 1.29 + 66px);
+  --avail: calc(100cqw - 16px - var(--rail));
+  --board-w: min(var(--avail), 66cqw, calc((100cqh - var(--tray-h) - 10px) / 0.6148));
+  --tray-need: calc(var(--mini-base) * 6.6 + 110px);
+  --table-w: min(var(--avail), max(var(--board-w), var(--tray-need)));
+  grid-template-columns: var(--table-w) minmax(0, 1fr);
+}
+
+@container (min-height: 740px) {
+  .mainGrid {
+    --mini-base: 96px;
+  }
+}
+
+@container (min-height: 880px) {
+  .mainGrid {
+    --mini-base: 106px;
+  }
+}
+
+@container (max-width: 1040px) {
+  .mainGrid {
+    --rail: 380px;
+  }
+}
+
+.table {
   position: relative;
   min-height: 0;
-  container-type: size;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  /* The board as large as the column allows: the tilted board is 0.872 of its width tall, the race strip 86px. */
-  --board-w: min(100cqw, calc((100cqh - 90px) / 0.872));
+  gap: 8px;
 }
 
-/* Players, then the decision and the log, then the hand. */
-.side {
+/* The race, the players' seats, the decision and the log. */
+.rail {
   min-height: 0;
+  container: rail / inline-size;
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr);
   gap: 10px;
 }
 
 .players {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
+}
+
+/* A narrow rail: one seat a row, each on two lines (name and stats beside the character). */
+@container rail (max-width: 459px) {
+  .rail .players {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+
+  .rail .seatBody {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: 'head char' 'where where';
+    column-gap: 10px;
+  }
+
+  .rail .seatCard {
+    width: 30px;
+  }
 }
 
 .lower {
   min-height: 0;
   display: grid;
-  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
-  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 10px;
+}
+
+/* An open log shares the height with the decision. */
+.lower:has(.logOpen) {
+  grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
 }
 
 .panelTitle {
@@ -167,42 +225,27 @@ html[lang='zh-Hant'] .panelTitle {
 .stage {
   position: relative;
   width: var(--board-w);
-  aspect-ratio: 1 / 0.872;
+  aspect-ratio: 1080 / 664;
   flex-shrink: 0;
   container-type: inline-size;
 }
 
-/*
- * The board lies tilted back, like a board on a table; its effects and bubbles share the
- * plane. The plane is square and is lifted so the tilted board fills the stage (its far
- * half looks shorter than its near half).
- */
-.tilt {
-  position: absolute;
-  left: 0;
-  top: -9.1cqw;
-  width: 100cqw;
-  height: 100cqw;
-  transform: perspective(330cqw) rotateX(24deg) scale(0.95);
-  transform-origin: 50% 50%;
-}
-
-/* ---------- Race strip under the board ---------- */
+/* ---------- Race strip (top of the rail) ---------- */
 .race {
-  flex-shrink: 0;
-  width: var(--board-w);
-  height: 86px;
+  width: 100%;
+  height: 72px;
 }
 
 .race svg {
   display: block;
+  max-width: 100%;
   overflow: visible;
 }
 
 .raceLabel {
   font-family: var(--font-label);
   font-weight: 700;
-  font-size: 13px;
+  font-size: 12px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   fill: var(--ink);
@@ -256,7 +299,7 @@ html[lang='zh-Hant'] .heldBadge {
 .centre {
   position: absolute;
   left: 50%;
-  top: 40.9cqw;
+  top: 50%;
   width: 44cqw;
   transform: translate(-50%, -50%);
   display: flex;
@@ -377,13 +420,77 @@ html[lang='zh-Hant'] .spotText strong {
 /* ---------- Player panels ---------- */
 .player {
   position: relative;
-  border: var(--line-bold) solid var(--ink);
+  border: 3px solid var(--ink);
+  border-radius: 12px;
   background: var(--paper);
-  padding: 6px 10px 7px 16px;
+  padding: 6px 8px 6px 15px;
   display: grid;
-  gap: 5px;
-  align-content: start;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 9px;
+  box-shadow: 3px 3px 0 var(--ink);
   transition: box-shadow var(--normal) var(--ease), transform var(--normal) var(--ease);
+}
+
+/* The character card in front of the player (turned round while reversed). */
+.seatCard {
+  width: 38px;
+  aspect-ratio: 390 / 503;
+  border: 2px solid var(--ink);
+  border-radius: 5px;
+  overflow: hidden;
+  background: var(--paper);
+  box-shadow: 2px 2px 0 var(--ink);
+  transition: transform 360ms var(--ease);
+}
+
+.seatCard img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.seatCard[data-side='reversed'] {
+  transform: rotate(180deg);
+  box-shadow: -2px -2px 0 var(--ink);
+}
+
+.seatBody {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'head' 'char' 'where';
+  gap: 4px;
+  min-width: 0;
+}
+
+.seatBody > .playerHead {
+  grid-area: head;
+}
+
+.seatBody > .charRow {
+  grid-area: char;
+}
+
+.seatBody > .seatWhere {
+  grid-area: where;
+}
+
+.seatWho {
+  display: inline-flex;
+  color: var(--ink);
+}
+
+/* Where the piece is, who plays the seat, first player; statuses follow, on a new line when they do not fit. */
+.seatWhere {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 6px;
+  min-width: 0;
+  font-size: 12px;
+  color: var(--mute);
+  white-space: nowrap;
 }
 
 .playerActive {
@@ -407,32 +514,34 @@ html[lang='zh-Hant'] .spotText strong {
 .playerHead {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   min-width: 0;
 }
 
 .playerName {
   font-family: var(--font-label);
   font-weight: 700;
-  font-size: 20px;
+  font-size: 19px;
   letter-spacing: 0.04em;
   text-transform: uppercase;
+  white-space: nowrap;
 }
 
 html[lang='zh-Hant'] .playerName {
   font-family: var(--font-zh);
-  font-size: 18px;
+  font-size: 17px;
 }
 
 .playerTag {
   font-family: var(--font-label);
-  font-weight: 600;
-  font-size: 13px;
-  color: var(--mute);
+  font-weight: 700;
+  font-size: 12px;
+  color: var(--paper);
+  background: var(--ink);
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  border: var(--line) solid var(--mute);
   padding: 0 5px;
+  white-space: nowrap;
 }
 
 .firstMark {
@@ -460,67 +569,26 @@ html[lang='zh-Hant'] .playerName {
   cursor: pointer;
 }
 
-.playerStats {
-  display: grid;
-  grid-template-columns: 1fr;
-  align-items: end;
-}
-
 .headStats {
   margin-left: auto;
   display: flex;
   align-items: center;
-  gap: 10px;
-}
-
-.where {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 2px 8px;
-  align-items: baseline;
+  gap: 9px;
+  white-space: nowrap;
 }
 
 .sign {
   font-family: var(--font-label);
   font-weight: 700;
-  font-size: 16px;
+  font-size: 14px;
+  color: var(--ink);
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
 
 html[lang='zh-Hant'] .sign {
   font-family: var(--font-zh);
-  font-size: 15px;
-}
-
-.lap {
   font-size: 13px;
-  color: var(--mute);
-  text-align: right;
-}
-
-.track {
-  position: relative;
-  grid-column: 1 / -1;
-  height: 8px;
-  background: var(--cream);
-  border: 1.5px solid var(--ink);
-}
-
-/* Where each new lap begins. */
-.track i {
-  position: absolute;
-  top: -3px;
-  bottom: -3px;
-  width: 2px;
-  margin-left: -1px;
-  background: var(--ink);
-}
-
-.track span {
-  display: block;
-  height: 100%;
-  transition: width 300ms var(--ease);
 }
 
 .fp {
@@ -532,11 +600,11 @@ html[lang='zh-Hant'] .sign {
 
 .fpValue {
   font-family: var(--font-title);
-  font-size: 22px;
+  font-size: 20px;
   line-height: 1;
   display: flex;
-  align-items: baseline;
-  gap: 3px;
+  align-items: center;
+  gap: 4px;
 }
 
 .fpValue small {
@@ -579,17 +647,14 @@ html[lang='zh-Hant'] .sign {
   min-width: 0;
 }
 
-.charRow .statuses {
-  flex-wrap: nowrap;
-  flex-shrink: 0;
-  max-width: 55%;
-  overflow: hidden;
+.seatWhere .statuses {
+  flex-wrap: wrap;
 }
 
 .character {
   flex: 1 1 auto;
   display: grid;
-  grid-template-columns: auto auto 1fr auto;
+  grid-template-columns: auto minmax(0, max-content) minmax(0, 1fr) auto;
   align-items: center;
   gap: 6px;
   border: var(--line) solid var(--ink);
@@ -617,6 +682,8 @@ html[lang='zh-Hant'] .sign {
   text-transform: uppercase;
   letter-spacing: 0.03em;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 html[lang='zh-Hant'] .charName {
@@ -721,7 +788,9 @@ html[lang='zh-Hant'] .charName {
 /* ---------- Decision ---------- */
 .decision {
   min-height: 0;
-  border: var(--line-bold) solid var(--ink);
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+  overflow: hidden;
   background: var(--paper);
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
@@ -997,19 +1066,45 @@ html[lang='zh-Hant'] .option strong {
 /* ---------- Log ---------- */
 .log {
   min-height: 0;
-  border: var(--line-bold) solid var(--ink);
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+  overflow: hidden;
   background: var(--paper);
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
 }
 
+/* Folded: the latest line only, beside the title. */
+.logFolded {
+  grid-template-rows: auto;
+}
+
+.logFolded .logTop {
+  border-bottom: 0;
+}
+
+.logLatest {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding-left: 9px;
+  border-left: 3px solid var(--who, var(--mute));
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .logTop {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 8px;
   padding: 4px 8px 4px 10px;
   border-bottom: var(--line) solid var(--ink);
+}
+
+.logOpen .logTop .panelTitle {
+  margin-right: auto;
 }
 
 .logFilter {
@@ -1093,28 +1188,43 @@ html[lang='zh-Hant'] .logHead {
   font-weight: 600;
 }
 
-/* ---------- Hand ---------- */
-/* The hand sits under the side column, so the board can take the whole height on the left. */
+/* ---------- Hand: a tray in front of the board, the cards standing in it ---------- */
 .handBar {
+  position: relative;
+  isolation: isolate;
+  flex-shrink: 0;
+  width: min(100%, max(var(--tray-need), calc(var(--board-w) * 0.9)));
+  /* As big as the height allows, smaller only when the table is too narrow for five. */
+  --mini-w: min(var(--mini-base), calc((var(--table-w) - 110px) / 6.6));
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas: 'title title' 'cards piles';
-  column-gap: 12px;
+  grid-template-areas: 'cards piles';
+  column-gap: 16px;
   align-items: end;
-  padding: 6px 10px 8px;
-  border: var(--line-bold) solid var(--ink);
-  /* A tray: the cards stand in it. */
-  background: var(--cream);
-  box-shadow: inset 0 5px 0 rgba(17, 17, 17, 0.07);
-  --mini-w: 80px;
+  padding: 0 26px 18px;
 }
 
+/* The tray: a platform going back from its front edge. */
+.handBar::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 64%;
+  border: 3px solid var(--ink);
+  border-bottom-width: 10px;
+  border-radius: 20px;
+  background: linear-gradient(to bottom, #ece1d0, var(--cream));
+  transform: perspective(520px) rotateX(34deg);
+  transform-origin: 50% 100%;
+  box-shadow: 0 18px 24px -16px rgba(17, 17, 17, 0.45);
+}
+
+/* The decision panel already says what to do with the hand; the region is named for screen readers. */
 .handTitle {
-  grid-area: title;
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  min-width: 0;
+  display: none;
 }
 
 .handHint {
@@ -1129,9 +1239,9 @@ html[lang='zh-Hant'] .logHead {
 .handCards {
   grid-area: cards;
   display: flex;
-  gap: 8px;
+  gap: 10px;
   align-items: flex-end;
-  min-height: 132px;
+  justify-content: safe center;
   padding-top: 14px;
   overflow-x: auto;
 }
@@ -1147,7 +1257,7 @@ html[lang='zh-Hant'] .logHead {
   grid-area: piles;
   display: flex;
   gap: 10px;
-  --mini-w: 62px;
+  --mini-w: calc(min(var(--mini-base), calc((var(--table-w) - 110px) / 6.6)) * 0.74);
 }
 
 .pile {
@@ -1166,7 +1276,7 @@ html[lang='zh-Hant'] .logHead {
 }
 
 .emptyPile {
-  width: 62px;
+  width: var(--mini-w);
   aspect-ratio: 390 / 503;
   border: 3px dashed var(--mute);
   border-radius: 8px;
@@ -1390,47 +1500,8 @@ html[lang='zh-Hant'] .rankName {
 
 /* ---------- Smaller laptop screens ---------- */
 @media (max-height: 800px) {
-  .handBar {
-    --mini-w: 62px;
-    padding: 4px 10px 6px;
-  }
-
-  .handCards {
-    min-height: 104px;
-    padding-top: 12px;
-  }
-
-  .piles {
-    --mini-w: 52px;
-  }
-
-  .emptyPile {
-    width: 52px;
-  }
-
   .player {
-    gap: 3px;
-    padding: 4px 8px 5px 14px;
-  }
-
-  /* The decision panel already says what to do with the hand. */
-  .handTitle {
-    display: none;
-  }
-
-  .handCards {
-    min-height: 100px;
-    padding-top: 12px;
-  }
-}
-
-@media (max-width: 1360px) {
-  .main {
-    grid-template-columns: minmax(0, 1fr) minmax(560px, 54%);
-  }
-
-  .lower {
-    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    padding: 4px 8px 4px 14px;
   }
 }
 
@@ -1792,10 +1863,6 @@ html[lang='zh-Hant'] .bubble {
 }
 
 /* ---------- Hand: the card in full while the mouse rests on it ---------- */
-.handBar {
-  position: relative;
-}
-
 .handSlot {
   display: flex;
 }
@@ -1902,17 +1969,16 @@ html[lang='zh-Hant'] .statsTable thead th {
   }
 }
 
-/* ---------- First-game tips, over the decision panel ---------- */
+/* ---------- First-game tips: beside the rail, pointing at the decision panel ---------- */
 .lower {
   position: relative;
 }
 
 .coach {
-  --log-share: calc(1 / 2.7);
   position: absolute;
   top: 0;
-  right: 0;
-  width: calc((100% - 12px) * var(--log-share));
+  right: calc(100% + 18px);
+  width: 300px;
   z-index: 12;
   display: grid;
   gap: 4px;
@@ -1926,20 +1992,14 @@ html[lang='zh-Hant'] .statsTable thead th {
 .coach::after {
   content: '';
   position: absolute;
-  left: -11px;
+  right: -11px;
   top: 16px;
   width: 16px;
   height: 16px;
   background: var(--earth);
-  border-left: var(--line-bold) solid var(--ink);
-  border-bottom: var(--line-bold) solid var(--ink);
+  border-right: var(--line-bold) solid var(--ink);
+  border-top: var(--line-bold) solid var(--ink);
   transform: rotate(45deg);
-}
-
-@media (max-width: 1360px) {
-  .coach {
-    --log-share: calc(1 / 2.6);
-  }
 }
 
 .coach strong {

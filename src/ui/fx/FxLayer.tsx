@@ -1,5 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react';
-import { BOARD } from '../components/boardGeometry';
+import { VIEW } from '../components/boardGeometry';
 import type { FxPlan, Primitive } from './faceFx';
 import { ICONS, type IconName } from './icons';
 
@@ -600,10 +600,9 @@ function Effect({ item }: { item: FxItem }) {
 
 /** The effects layer: put it inside the board's box, after the board. */
 export function FxLayer({ items }: { items: readonly FxItem[] }) {
-  const half = BOARD.half;
   return (
     <svg
-      viewBox={`${-half} ${-half} ${half * 2} ${half * 2}`}
+      viewBox={`${VIEW.x} ${VIEW.y} ${VIEW.w} ${VIEW.h}`}
       style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', overflow: 'visible', pointerEvents: 'none', zIndex: 2 }}
       aria-hidden="true"
     >

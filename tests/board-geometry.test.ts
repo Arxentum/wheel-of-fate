@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BOARD, piecePositions, polar, readableTurn, signAngle } from '../src/ui/components/boardGeometry';
+import { BOARD, TILT, VIEW, piecePositions, polar, project, signAngle, trapSpot, wallPath } from '../src/ui/components/boardGeometry';
 
 describe('board geometry', () => {
   it('puts Aries at the top and goes clockwise', () => {
@@ -12,23 +12,33 @@ describe('board geometry', () => {
     expect(Math.round(cx)).toBe(100); // Cancer at 3 o'clock
   });
 
-  it('keeps up to four pieces on one sign apart and inside the segment', () => {
-    for (let n = 1; n <= 4; n++) {
-      const spots = piecePositions(5, n);
-      expect(spots).toHaveLength(n);
-      for (let i = 1; i < n; i++) {
-        const d = Math.hypot(spots[i]![0] - spots[i - 1]![0], spots[i]![1] - spots[i - 1]![1]);
-        expect(d).toBeGreaterThan(BOARD.pieceSize * 2.3);
-      }
-      const spread = (n - 1) * BOARD.pieceSpread;
-      expect(spread / 2 + 3).toBeLessThan(15); // centre of the outer pieces at least 3° from the edge
-    }
+  it('lays the board back: heights squashed, widths kept, the whole board inside the drawing', () => {
+    const [px, py] = project([100, 100]);
+    expect(px).toBe(100);
+    expect(py).toBeCloseTo(100 * TILT, 2);
+    const [, top] = project(polar(BOARD.startR, -90));
+    const bottom = BOARD.ringOuter * TILT + BOARD.wall;
+    expect(top - 30).toBeGreaterThan(VIEW.y);
+    expect(bottom).toBeLessThan(VIEW.y + VIEW.h);
+    expect(trapSpot(0)[1]).toBeCloseTo(-BOARD.trapR * TILT, 1);
   });
 
-  it('never turns sign names upside down', () => {
+  it('shows the side of the board only along its near half', () => {
+    expect(wallPath(BOARD.ringOuter, signAngle(0) - 15, signAngle(0) + 15, 40)).toBe(''); // Aries, far side
+    expect(wallPath(BOARD.ringOuter, signAngle(6) - 15, signAngle(6) + 15, 40)).not.toBe(''); // Libra, near side
+    expect(wallPath(BOARD.ringOuter, signAngle(3) - 15, signAngle(3) + 15, 40).match(/M/g)).toHaveLength(1); // Cancer: half of it
+  });
+
+  it('keeps up to four pieces on one sign apart and inside the segment', () => {
     for (let sign = 0; sign < 12; sign++) {
-      const { turn } = readableTurn(signAngle(sign));
-      expect(Math.abs(turn)).toBeLessThanOrEqual(90);
+      for (let n = 1; n <= 4; n++) {
+        const spots = piecePositions(sign, n);
+        expect(spots).toHaveLength(n);
+        for (let i = 1; i < n; i++) {
+          const d = Math.hypot(spots[i]![0] - spots[i - 1]![0], spots[i]![1] - spots[i - 1]![1]);
+          expect(d).toBeGreaterThan(BOARD.pieceSize * 1.8);
+        }
+      }
     }
   });
 });

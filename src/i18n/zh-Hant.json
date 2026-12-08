@@ -661,5 +661,7 @@
   "game.pause": "暫停回放",
   "game.resume": "繼續回放",
   "race.label": "到終點的進度：{list}",
-  "race.item": "{player} {n} 格"
+  "race.item": "{player} {n} 格",
+  "game.logMore": "展開",
+  "game.logLess": "收起"
 }

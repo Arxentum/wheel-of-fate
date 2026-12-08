@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FaceKey, Orientation } from '../../engine';
 import { sound } from '../audio/engine';
 import { Board, type BoardPiece } from '../components/Board';
-import { BOARD, pieceSpots, polar, signAngle } from '../components/boardGeometry';
+import { VIEW, pieceSpots, trapSpot } from '../components/boardGeometry';
 import { FACE_FX, type FxPlan } from './faceFx';
 import { BOARD_SHAKE, FxLayer, IMPACT_MS, SHAKES, fxDuration, pieceReaction, type FxItem } from './FxLayer';
 import { useLang } from '../hooks/useLang';
@@ -30,7 +30,7 @@ export function FxPreview({ card, side, run }: { card: string; side: Orientation
     const trap = fx.fx === 'trap';
     const targets = side === 'upright' ? [0] : HITS_ALL.test(key) ? [1, 2] : [1];
     const plan: FxPlan = { ...fx, face: key, actor: 0, targets: trap ? [] : targets, side, ...(trap ? { sign: 3 } : {}) };
-    const to = trap ? [polar(BOARD.trapR, signAngle(3))] : targets.map((t) => spots.get(t)!);
+    const to = trap ? [trapSpot(3)] : targets.map((t) => spots.get(t)!);
     const hit = trap ? [] : targets.map((t) => PIECES[t]!.element);
     const id = Date.now();
     setItems([{ id, plan, from: spots.get(0)!, to, hit, speed: 1, label: `${t(`face.${key}.name`)}${t('fx.bang')}` }]);
@@ -48,7 +48,7 @@ export function FxPreview({ card, side, run }: { card: string; side: Orientation
   }, [run, play]);
 
   return (
-    <div ref={box} style={{ position: 'relative', width: '100%', aspectRatio: '1' }} data-fx-preview="">
+    <div ref={box} style={{ position: 'relative', width: '100%', aspectRatio: `${VIEW.w} / ${VIEW.h}` }} data-fx-preview="">
       <Board pieces={PIECES} activeId={0} />
       <FxLayer items={items} />
     </div>

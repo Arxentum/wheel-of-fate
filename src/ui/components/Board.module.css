@@ -8,7 +8,7 @@
 .signName {
   font-family: var(--font-label);
   font-weight: 700;
-  font-size: 22px;
+  font-size: 18px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   pointer-events: none;
@@ -16,7 +16,7 @@
 
 .board[data-lang='zh-Hant'] .signName {
   font-family: var(--font-zh);
-  font-size: 21px;
+  font-size: 17px;
   letter-spacing: 0.02em;
 }
 

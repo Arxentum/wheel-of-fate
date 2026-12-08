@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
 import type { PlayerId } from '../../../engine';
 import { panFor } from '../../audio/cues';
 import { sound } from '../../audio/engine';
-import { BOARD, pieceSpots, polar, signAngle } from '../../components/boardGeometry';
+import { pieceSpots, trapSpot } from '../../components/boardGeometry';
 import type { GameController } from '../../game/controller';
 import { EMOTE_PITCH, emoteWishes, replyTo, type EmoteId, type EmoteWish } from '../../game/emotes';
 import { fxFor, type FxPlan } from '../../fx/faceFx';
@@ -58,7 +58,7 @@ export function useFx(c: GameController, stage: RefObject<HTMLElement | null>) {
       const speed = v.speed;
       const spots = spotsNow();
       const from = spots.get(plan.actor) ?? [0, 0];
-      const to: Point[] = plan.sign !== undefined ? [polar(BOARD.trapR, signAngle(plan.sign))] : plan.targets.map((t) => spots.get(t) ?? from);
+      const to: Point[] = plan.sign !== undefined ? [trapSpot(plan.sign)] : plan.targets.map((t) => spots.get(t) ?? from);
       const hit = plan.sign !== undefined ? [] : plan.targets.map((t) => v.shown.players[t]!.element);
       const id = ++seq;
       const label = plan.face ? `${tRef.current(`face.${plan.face}.name`)}${tRef.current('fx.bang')}` : undefined;

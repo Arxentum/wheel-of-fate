@@ -185,7 +185,9 @@ export function Game({ controller: c, seed, onNewGame, onRematch }: Props) {
       </header>
 
       <main className={styles.main}>
-        <div className={styles.boardCol}>
+        <div className={styles.mainGrid}>
+        {/* The table: the board, and the hand in its tray in front of it. */}
+        <div className={styles.table}>
           <BoardOrnament />
           {held && (
             <p className={styles.heldBadge} role="status">
@@ -206,9 +208,19 @@ export function Game({ controller: c, seed, onNewGame, onRematch }: Props) {
             selectable={signChoices}
             onSelectSign={signChoices.length ? (sign) => act({ type: 'useSkill', choice: { sign } }) : undefined}
           />
-          <RaceTrack s={s} pieces={v.pieces} active={turnNow} />
+          <Hand
+            s={s}
+            viewer={v.viewer}
+            clickable={(uid) => (discardMode ? true : playable.has(uid))}
+            dimmed={(uid) => !!playMode && !playable.has(uid)}
+            selected={selected}
+            onCard={onCard}
+            hint={handHint}
+          />
         </div>
-        <div className={styles.side}>
+        {/* Beside the table: the race, the players' seats, the decision and the log. */}
+        <div className={styles.rail}>
+          <RaceTrack s={s} pieces={v.pieces} active={turnNow} />
           <div className={styles.players} data-count={s.players.length}>
             {s.order.map((id) => {
               const target = targetOfPlayer(id);
@@ -240,15 +252,7 @@ export function Game({ controller: c, seed, onNewGame, onRematch }: Props) {
             />
             <LogPanel s={s} items={v.log} />
           </div>
-          <Hand
-            s={s}
-            viewer={v.viewer}
-            clickable={(uid) => (discardMode ? true : playable.has(uid))}
-            dimmed={(uid) => !!playMode && !playable.has(uid)}
-            selected={selected}
-            onCard={onCard}
-            hint={handHint}
-          />
+        </div>
         </div>
       </main>
 

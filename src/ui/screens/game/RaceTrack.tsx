@@ -8,15 +8,15 @@ import { useLang } from '../../hooks/useLang';
 import styles from './Game.module.css';
 
 /** Drawn in screen pixels, so words and pieces keep their size whatever the board's width. */
-const H = 86;
-const START_W = 40;
-const X0 = 50;
-const END_ROOM = 30;
-const STRIP_Y = 44;
-const STRIP_H = 14;
-const PIECE_Y = 21;
-const PIECE_R = 11;
-const LABEL_Y = 79;
+const H = 72;
+const START_W = 36;
+const X0 = 42;
+const END_ROOM = 26;
+const STRIP_Y = 36;
+const STRIP_H = 12;
+const PIECE_Y = 17;
+const PIECE_R = 10;
+const LABEL_Y = 65;
 
 interface Props {
   s: GameState;
@@ -34,7 +34,7 @@ interface Props {
 export function RaceTrack({ s, pieces, active }: Props) {
   const { t } = useLang();
   const box = useRef<HTMLDivElement>(null);
-  const [w, setW] = useState(560);
+  const [w, setW] = useState(480);
   useEffect(() => {
     const el = box.current;
     if (!el) return;
@@ -67,7 +67,7 @@ export function RaceTrack({ s, pieces, active }: Props) {
       <svg viewBox={`0 0 ${w} ${H}`} width={w} height={H} role="img" aria-label={t('race.label', { list })}>
         {/* Start box */}
         <rect x={X0 - START_W} y={STRIP_Y} width={START_W} height={STRIP_H} fill="var(--paper)" stroke="var(--ink)" strokeWidth={2.5} />
-        <text x={X0 - START_W / 2} y={LABEL_Y} textAnchor="middle" className={styles.raceLabel}>
+        <text x={X0 - START_W} y={LABEL_Y} textAnchor="start" className={styles.raceLabel}>
           {t('board.start')}
         </text>
 
@@ -91,7 +91,7 @@ export function RaceTrack({ s, pieces, active }: Props) {
           const x = X0 + (i + 1) * 12 * cw;
           return (
             <g key={i}>
-              <line x1={x} x2={x} y1={STRIP_Y - 8} y2={STRIP_Y + STRIP_H + 8} stroke="var(--ink)" strokeWidth={3.5} />
+              <line x1={x} x2={x} y1={STRIP_Y - 8} y2={STRIP_Y + STRIP_H + 4} stroke="var(--ink)" strokeWidth={3.5} />
               <text x={x} y={LABEL_Y} textAnchor="middle" className={styles.raceLabel}>
                 {t('over.lapLine', { n: i + 2 })}
               </text>
@@ -104,7 +104,7 @@ export function RaceTrack({ s, pieces, active }: Props) {
           <rect key={i} x={x1 + (i % 2) * 5} y={STRIP_Y - 8 + Math.floor(i / 2) * 5} width={5} height={5} fill={(i + Math.floor(i / 2)) % 2 ? 'var(--paper)' : 'var(--ink)'} />
         ))}
         <rect x={x1} y={STRIP_Y - 8} width={10} height={30} fill="none" stroke="var(--ink)" strokeWidth={1.5} />
-        <text x={x1 + 5} y={LABEL_Y} textAnchor="middle" className={s.finalRound && !s.result ? `${styles.raceLabel} ${styles.raceFinal}` : styles.raceLabel}>
+        <text x={x1 + 10} y={LABEL_Y} textAnchor="end" className={s.finalRound && !s.result ? `${styles.raceLabel} ${styles.raceFinal}` : styles.raceLabel}>
           {t('over.finish')}
         </text>
 
