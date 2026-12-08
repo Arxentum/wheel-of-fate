@@ -1,4 +1,4 @@
-import { useEffect, useRef, type KeyboardEvent } from 'react';
+import { useEffect, useId, useRef, type KeyboardEvent } from 'react';
 import { BOARD_SIZE, SIGNS, elementOfSign } from '../../engine/data/board';
 import type { Element, TrapKind } from '../../engine/types';
 import { ELEMENT_COLOR, ELEMENT_ON_COLOR } from '../art/colors';
@@ -69,6 +69,10 @@ export function Board({ pieces = [], traps = [], activeId, selectable = [], onSe
     lastSign.current = new Map(pieces.map((p) => [p.id, p.sign]));
   });
   const spots = pieceSpots(pieces);
+  // Ids for the shade and the shadow, unique per board (the rules window can show a second one).
+  const uid = useId().replace(/:/g, '');
+  const shade = `ring-shade-${uid}`;
+  const blur = `board-blur-${uid}`;
 
   const pick = (sign: number) => onSelectSign?.(sign);
   const onKey = (sign: number) => (e: KeyboardEvent) => {
@@ -86,6 +90,24 @@ export function Board({ pieces = [], traps = [], activeId, selectable = [], onSe
       aria-label={t('board.label')}
       data-lang={lang}
     >
+      <defs>
+        {/* Across the ring: lighter at the inner edge, darker towards the rim, so the ring reads as raised. */}
+        <radialGradient id={shade} gradientUnits="userSpaceOnUse" cx={0} cy={0} r={BOARD.rim}>
+          <stop offset={BOARD.ringInner / BOARD.rim} stopColor="#fff" stopOpacity={0.2} />
+          <stop offset={BOARD.trackLine / BOARD.rim} stopColor="#fff" stopOpacity={0} />
+          <stop offset={BOARD.trackLine / BOARD.rim} stopColor="#000" stopOpacity={0} />
+          <stop offset={BOARD.ringOuter / BOARD.rim} stopColor="#000" stopOpacity={0.16} />
+        </radialGradient>
+        <filter id={blur} x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation={16} />
+        </filter>
+      </defs>
+
+      {/* The board as an object on the table: a soft shadow, then the thickness of its slab under the rim */}
+      <circle cy={BOARD.shadow} r={BOARD.rim + 6} fill="var(--ink)" opacity={0.2} filter={`url(#${blur})`} aria-hidden="true" />
+      <circle cy={BOARD.slab} r={BOARD.rim} fill="var(--ink)" aria-hidden="true" />
+      <circle cy={BOARD.slab / 2} r={BOARD.rim} fill="#2b2622" aria-hidden="true" />
+
       {/* Sign segments */}
       {SIGNS.map((id, sign) => {
         const element = elementOfSign(sign);
@@ -116,7 +138,13 @@ export function Board({ pieces = [], traps = [], activeId, selectable = [], onSe
               strokeWidth={4}
             />
             <path
+              d={wedgePath(BOARD.ringInner, BOARD.ringOuter, mid - SIGN_SPAN / 2, mid + SIGN_SPAN / 2)}
+              fill={`url(#${shade})`}
+              pointerEvents="none"
+            />
+            <path
               d={ZODIAC_PATHS[id]}
+              pointerEvents="none"
               transform={`rotate(${turn} ${gx} ${gy}) translate(${gx - BOARD.glyphSize / 2} ${gy - BOARD.glyphSize / 2}) scale(${BOARD.glyphSize / 100})`}
               fill="none"
               stroke={ink}

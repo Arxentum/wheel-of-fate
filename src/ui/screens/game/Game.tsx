@@ -18,6 +18,7 @@ import { CardInspector, CardViewer, GameOver, Handoff } from './Overlays';
 import { PlayerPanel } from './PlayerPanel';
 import { Reference } from './Reference';
 import { TurnBanner } from './TurnBanner';
+import { RaceTrack } from './RaceTrack';
 import { Coach } from './Coach';
 import { useTableFx } from './useTableFx';
 import { turnOnScreen } from '../../game/tableFx';
@@ -41,11 +42,10 @@ export function Game({ controller: c, seed, onNewGame, onRematch }: Props) {
   const [overOpen, setOverOpen] = useState(true);
   const [confirmLeave, setConfirmLeave] = useState(false);
   const [rulesOpen, setRulesOpen] = useState(false);
-  // The game waits while the rules are open.
-  const openRules = (on: boolean) => {
-    setRulesOpen(on);
-    c.setPaused(on);
-  };
+  // The playback waits while the rules are open, and while the player has paused it.
+  const [held, setHeld] = useState(false);
+  const openRules = (on: boolean) => setRulesOpen(on);
+  useEffect(() => c.setPaused(rulesOpen || held), [c, rulesOpen, held]);
 
   // A new decision (or a new playback) clears what was being chosen.
   const decisionKey = `${v.latest.pending?.kind ?? 'none'}-${v.latest.pending?.player ?? -1}-${v.log.length}`;
@@ -144,7 +144,27 @@ export function Game({ controller: c, seed, onNewGame, onRematch }: Props) {
             }}
             options={[1, 2, 4].map((n) => ({ value: n as Speed, label: `${n}×` }))}
           />
-          <Button size="sm" variant="ghost" onClick={() => c.skip()} disabled={!v.busy || v.handoffTo !== null} title={t('game.skipTitle')}>
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => setHeld((h) => !h)}
+            pressed={held}
+            label={held ? t('game.resume') : t('game.pause')}
+            title={held ? t('game.resume') : t('game.pause')}
+            shortcut="p"
+          >
+            <PauseIcon held={held} />
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => {
+              setHeld(false);
+              c.skip();
+            }}
+            disabled={!v.busy || v.handoffTo !== null}
+            title={t('game.skipTitle')}
+          >
             {t('game.skip')}
           </Button>
           <SoundButton />
@@ -166,6 +186,12 @@ export function Game({ controller: c, seed, onNewGame, onRematch }: Props) {
 
       <main className={styles.main}>
         <div className={styles.boardCol}>
+          <BoardOrnament />
+          {held && (
+            <p className={styles.heldBadge} role="status">
+              {t('game.paused')}
+            </p>
+          )}
           {fx.banner && <TurnBanner s={v.latest} banner={fx.banner} />}
           <BoardStage
             s={s}
@@ -180,6 +206,7 @@ export function Game({ controller: c, seed, onNewGame, onRematch }: Props) {
             selectable={signChoices}
             onSelectSign={signChoices.length ? (sign) => act({ type: 'useSkill', choice: { sign } }) : undefined}
           />
+          <RaceTrack s={s} pieces={v.pieces} active={turnNow} />
         </div>
         <div className={styles.side}>
           <div className={styles.players} data-count={s.players.length}>
@@ -238,6 +265,29 @@ export function Game({ controller: c, seed, onNewGame, onRematch }: Props) {
         <GameOver s={v.latest} seed={seed} events={v.log.map((i) => i.event)} onAgain={onRematch} onNew={onNewGame} onClose={() => setOverOpen(false)} />
       )}
     </div>
+  );
+}
+
+/** Pause (two bars) or play (a triangle), drawn so it does not depend on a font. */
+function PauseIcon({ held }: { held: boolean }) {
+  return (
+    <svg viewBox="0 0 16 16" width={14} height={14} aria-hidden="true">
+      {held ? <path d="M4 2 L14 8 L4 14 Z" fill="currentColor" /> : <path d="M3 2 H7 V14 H3 Z M9 2 H13 V14 H9 Z" fill="currentColor" />}
+    </svg>
+  );
+}
+
+/** A constructivist corner beside the board: a red quarter disc, yellow bars and a thin compass line. */
+function BoardOrnament() {
+  return (
+    <svg className={styles.ornament} viewBox="0 0 120 120" aria-hidden="true">
+      <path d="M120 0 H64 A56 56 0 0 0 120 56 Z" fill="var(--fire)" />
+      <rect x={14} y={0} width={40} height={8} fill="var(--earth)" />
+      <rect x={112} y={66} width={8} height={40} fill="var(--earth)" />
+      <circle cx={92} cy={28} r={44} fill="none" stroke="var(--ink)" strokeWidth={1.5} />
+      <path d="M40 80 L104 16 M96 16 H104 V24" fill="none" stroke="var(--ink)" strokeWidth={1.5} />
+      <path d="M22 98 H38 M30 90 V106" stroke="var(--ink)" strokeWidth={1.5} />
+    </svg>
   );
 }
 

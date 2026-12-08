@@ -657,5 +657,9 @@
   "tip.ok": "Got it",
   "tip.off": "No more tips",
   "rules.tipsAgain": "Show the first-game tips again",
-  "rules.tipsAgainDone": "They will show in your next game."
+  "rules.tipsAgainDone": "They will show in your next game.",
+  "game.pause": "Pause the playback",
+  "game.resume": "Resume the playback",
+  "race.label": "Progress to the finish: {list}",
+  "race.item": "{player} {n|space|spaces}"
 }

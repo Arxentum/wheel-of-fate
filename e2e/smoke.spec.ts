@@ -167,7 +167,8 @@ test.describe('touch screens', () => {
     await expect(card).not.toHaveClass(/turned/);
     await dialog.getByRole('heading', { name: new RegExp(`^▼ ?${t('sideLabel.reversed')}`) }).tap();
     await expect(card).toHaveClass(/turned/);
-    await dialog.getByRole('button', { name: t('game.turnCard') }).tap();
+    // The switch under the sides turns it back.
+    await dialog.getByRole('radio', { name: new RegExp(t('sideLabel.upright')) }).tap();
     await expect(card).not.toHaveClass(/turned/);
     expect(errors).toEqual([]);
   });
@@ -235,6 +236,14 @@ test.describe('keyboard', () => {
     await page.keyboard.press(' ');
     await expect(b.move).toBeVisible({ timeout: 10_000 });
     await page.keyboard.press(' ');
+    // P holds the computer's turn and lets it go on.
+    await page.keyboard.press('p');
+    const held = page.getByRole('status').filter({ hasText: t('game.paused') });
+    await expect(held).toBeVisible();
+    await page.waitForTimeout(1500);
+    await expect(b.meditate).toBeHidden();
+    await page.keyboard.press('p');
+    await expect(held).toBeHidden();
     // The computer's turn, then Fire again: a number key opens a card of the hand.
     await expect(b.meditate).toBeVisible({ timeout: 30_000 });
     await page.keyboard.press('1');

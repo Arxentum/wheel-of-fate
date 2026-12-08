@@ -118,9 +118,14 @@ html[lang='zh-Hant'] .brandName {
 .boardCol {
   position: relative;
   min-height: 0;
+  container-type: size;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 4px;
+  /* The board as large as the column allows: the tilted board is 0.872 of its width tall, the race strip 86px. */
+  --board-w: min(100cqw, calc((100cqh - 90px) / 0.872));
 }
 
 /* Players, then the decision and the log, then the hand. */
@@ -161,17 +166,97 @@ html[lang='zh-Hant'] .panelTitle {
 /* ---------- Board ---------- */
 .stage {
   position: relative;
-  height: 100%;
-  max-height: 100%;
-  aspect-ratio: 1;
-  max-width: 100%;
+  width: var(--board-w);
+  aspect-ratio: 1 / 0.872;
+  flex-shrink: 0;
   container-type: inline-size;
+}
+
+/*
+ * The board lies tilted back, like a board on a table; its effects and bubbles share the
+ * plane. The plane is square and is lifted so the tilted board fills the stage (its far
+ * half looks shorter than its near half).
+ */
+.tilt {
+  position: absolute;
+  left: 0;
+  top: -9.1cqw;
+  width: 100cqw;
+  height: 100cqw;
+  transform: perspective(330cqw) rotateX(24deg) scale(0.95);
+  transform-origin: 50% 50%;
+}
+
+/* ---------- Race strip under the board ---------- */
+.race {
+  flex-shrink: 0;
+  width: var(--board-w);
+  height: 86px;
+}
+
+.race svg {
+  display: block;
+  overflow: visible;
+}
+
+.raceLabel {
+  font-family: var(--font-label);
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  fill: var(--ink);
+}
+
+html[lang='zh-Hant'] .raceLabel {
+  font-family: var(--font-zh);
+  letter-spacing: 0.04em;
+}
+
+.raceFinal {
+  fill: var(--fire);
+}
+
+.racePiece {
+  transition: transform 150ms var(--ease);
+}
+
+/* A constructivist corner beside the board. */
+.ornament {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 84px;
+  height: 84px;
+  pointer-events: none;
+}
+
+/* The playback is held (pause button). */
+.heldBadge {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  z-index: 5;
+  margin: 0;
+  padding: 3px 10px;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-label);
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+html[lang='zh-Hant'] .heldBadge {
+  font-family: var(--font-zh);
 }
 
 .centre {
   position: absolute;
   left: 50%;
-  top: 50%;
+  top: 40.9cqw;
   width: 44cqw;
   transform: translate(-50%, -50%);
   display: flex;
@@ -377,8 +462,7 @@ html[lang='zh-Hant'] .playerName {
 
 .playerStats {
   display: grid;
-  grid-template-columns: 1fr 0.8fr;
-  gap: 12px;
+  grid-template-columns: 1fr;
   align-items: end;
 }
 
@@ -416,11 +500,21 @@ html[lang='zh-Hant'] .sign {
 }
 
 .track {
+  position: relative;
   grid-column: 1 / -1;
-  height: 6px;
+  height: 8px;
   background: var(--cream);
-  border: 1px solid var(--ink);
-  overflow: hidden;
+  border: 1.5px solid var(--ink);
+}
+
+/* Where each new lap begins. */
+.track i {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--ink);
 }
 
 .track span {
@@ -459,23 +553,6 @@ html[lang='zh-Hant'] .sign {
   font-size: 12px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-}
-
-.pips {
-  display: flex;
-  gap: 2px;
-  margin-bottom: 1px;
-}
-
-.pips i {
-  flex: 1;
-  height: 6px;
-  border: 1px solid var(--ink);
-  background: var(--paper);
-}
-
-.pips .pipOn {
-  background: var(--earth);
 }
 
 .handCount {
@@ -1026,7 +1103,9 @@ html[lang='zh-Hant'] .logHead {
   align-items: end;
   padding: 6px 10px 8px;
   border: var(--line-bold) solid var(--ink);
+  /* A tray: the cards stand in it. */
   background: var(--cream);
+  box-shadow: inset 0 5px 0 rgba(17, 17, 17, 0.07);
   --mini-w: 80px;
 }
 
@@ -1890,4 +1969,22 @@ html[lang='zh-Hant'] .coach strong {
     opacity: 0;
     translate: 10px 0;
   }
+}
+
+/* ---------- Card views: the upright / reversed switch ---------- */
+.sideSwitch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.turnIcon,
+.turnIconOn {
+  color: var(--mute);
+  transition: transform 360ms var(--ease), color var(--normal) var(--ease);
+}
+
+.turnIconOn {
+  color: var(--ink);
+  transform: rotate(180deg);
 }

@@ -14,8 +14,11 @@ export const BOARD = {
   /** Thin line between the label part and the track part of each segment. */
   trackLine: 392,
   nameR: 318,
-  glyphR: 360,
-  glyphSize: 42,
+  glyphR: 362,
+  glyphSize: 48,
+  /** How far the board's slab shows under its rim, and the soft shadow under that. */
+  slab: 22,
+  shadow: 44,
   pieceR: 424,
   pieceSize: 21,
   /** Degrees between neighbouring pieces on one sign. */

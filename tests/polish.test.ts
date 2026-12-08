@@ -3,6 +3,7 @@ import { applyActionMut, chooseBotAction, createGame, type GameEvent, type GameS
 import { movePreviewFor } from '../src/ui/game/movePreview';
 import { gameStats } from '../src/ui/game/stats';
 import { tipFor, type TipId } from '../src/ui/game/tips';
+import { cellElement, raceMarks, spread } from '../src/ui/game/race';
 
 function playGame(seed: string, n = 3) {
   const els = (['fire', 'earth', 'air', 'water'] as const).slice(0, n);
@@ -92,5 +93,35 @@ describe('move preview', () => {
     const poor: GameState = { ...s, players: s.players.map((p) => (p.id === 0 ? { ...p, fp: 0 } : p)), traps: [{ sign: 0, kind: 'chain', owner: 0, seq: 1 }] };
     expect(movePreviewFor(poor, 0)).toMatchObject({ danger: [] });
     expect(movePreviewFor(poor, 0)!.boostLand).toBeUndefined();
+  });
+});
+
+describe('race strip', () => {
+  it('pins each piece to its cell, the start box being cell 0 and the finish the last cell', () => {
+    const marks = raceMarks([0, 13, 40, 13], 36);
+    expect(marks.map((m) => m.cell)).toEqual([0, 13, 36, 13]);
+    expect(marks[2]!.over).toBe(4);
+    expect(marks.filter((m) => m.cell === 13).map((m) => [m.slot, m.of])).toEqual([
+      [0, 2],
+      [1, 2],
+    ]);
+    expect(['fire', 'earth', 'air', 'water'].map((_, i) => cellElement(i + 12))).toEqual(['fire', 'earth', 'air', 'water']);
+  });
+
+  it('spreads crowded pieces evenly around where they stand, in order and within the strip', () => {
+    // Four pieces in the start box: centred on it, 28 apart.
+    expect(spread([30, 30, 30, 30], 28, -100, 1000)).toEqual([-12, 16, 44, 72]);
+    // The same crowd against the left end of the strip moves right as a whole.
+    expect(spread([30, 30, 30, 30], 28, 0, 1000)).toEqual([0, 28, 56, 84]);
+    // Far apart: untouched.
+    expect(spread([100, 400], 28, 0, 1000)).toEqual([100, 400]);
+    // Two close pieces keep their order and their gap.
+    const [a, b] = spread([210, 200], 28, 0, 1000);
+    expect(a! - b!).toBe(28);
+    expect((a! + b!) / 2).toBe(205);
+    // Against the edge: pushed inside.
+    const edge = spread([5, 5], 28, 10, 1000);
+    expect(edge[0]).toBe(10);
+    expect(edge[1]).toBe(38);
   });
 });

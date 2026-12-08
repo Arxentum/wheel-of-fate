@@ -15,9 +15,13 @@ interface ButtonProps {
   autoFocus?: boolean;
   /** Keyboard shortcut ('m', 'space', 'up' …): pressed by the game's key handler, shown on the button. */
   shortcut?: string;
+  /** A toggle button: on or off (aria-pressed). */
+  pressed?: boolean;
+  /** The button's name when it shows only an icon. */
+  label?: string;
 }
 
-const KEY_LABEL: Record<string, string> = { space: '␣', up: '↑', down: '↓' };
+const KEY_LABEL: Record<string, string> = { space: 'Space', up: '↑', down: '↓' };
 
 /** A thick-bordered button; a disabled one says why under it. */
 export function Button({
@@ -32,6 +36,8 @@ export function Button({
   type = 'button',
   autoFocus,
   shortcut,
+  pressed,
+  label,
 }: ButtonProps) {
   const button = (
     <button
@@ -43,6 +49,8 @@ export function Button({
       title={title ?? (disabled ? reason : undefined)}
       autoFocus={autoFocus}
       data-key={shortcut}
+      aria-pressed={pressed}
+      aria-label={label}
     >
       {children}
       {shortcut && (

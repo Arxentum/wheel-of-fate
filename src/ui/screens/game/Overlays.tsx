@@ -17,7 +17,7 @@ import {
 } from '../../../engine';
 import { ELEMENT_COLOR } from '../../art/colors';
 import { Card } from '../../components/Card';
-import { Button } from '../../components/controls';
+import { Button, Segmented } from '../../components/controls';
 import { Modal } from '../../components/Modal';
 import { Piece } from '../../components/Piece';
 import { renderFace } from '../../game/cardText';
@@ -97,9 +97,7 @@ export function CardInspector({ s, card, onPlay, onClose }: { s: GameState; card
             );
           })}
           <div className={styles.buttons}>
-            <Button size="sm" onClick={() => setPreview((p) => (p === 'upright' ? 'reversed' : 'upright'))}>
-              {t('game.turnCard')}
-            </Button>
+            <SideSwitch value={preview} onChange={setPreview} />
             <Button variant="ghost" size="sm" onClick={onClose}>
               {t('decide.cancel')}
             </Button>
@@ -107,6 +105,29 @@ export function CardInspector({ s, card, onPlay, onClose }: { s: GameState; card
         </div>
       </div>
     </Modal>
+  );
+}
+
+/** Which side of the card faces up: switching turns the card 180°. */
+function SideSwitch({ value, onChange }: { value: Orientation; onChange: (side: Orientation) => void }) {
+  const { t } = useLang();
+  return (
+    <span className={styles.sideSwitch}>
+      <svg viewBox="0 0 24 24" width={22} height={22} aria-hidden="true" className={value === 'reversed' ? styles.turnIconOn : styles.turnIcon}>
+        <path d="M5 13 A7 7 0 1 0 8 6.3" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" />
+        <path d="M4 3.5 L8.6 6 L5.4 9.8" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+      <Segmented<Orientation>
+        size="sm"
+        label={t('game.turnCard')}
+        value={value}
+        onChange={onChange}
+        options={[
+          { value: 'upright', label: `▲ ${t('sideLabel.upright')}` },
+          { value: 'reversed', label: `▼ ${t('sideLabel.reversed')}` },
+        ]}
+      />
+    </span>
   );
 }
 
@@ -143,9 +164,7 @@ export function CardViewer({ s, id, turned, owner, onClose }: { s: GameState; id
           })}
           {owner !== undefined && <StatusList s={s} owner={owner} />}
           <div className={styles.buttons}>
-            <Button size="sm" onClick={() => setFlip((f) => !f)}>
-              {t('game.turnCard')}
-            </Button>
+            <SideSwitch value={flip ? 'reversed' : 'upright'} onChange={(side) => setFlip(side === 'reversed')} />
             <Button variant="ghost" size="sm" onClick={onClose}>
               {t('decide.close')}
             </Button>

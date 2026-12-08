@@ -163,15 +163,26 @@ html[lang='zh-Hant'] .segment {
 
 /* Shortcut key on a button (only where there is a keyboard and a mouse). */
 .kbd {
-  margin-left: 8px;
-  padding: 0 4px;
+  margin-left: 6px;
+  min-width: 1.7em;
+  padding: 1px 5px 0;
   border: 1.5px solid currentColor;
-  border-radius: 3px;
+  border-bottom-width: 3px;
+  border-radius: 4px;
   font-family: var(--font-label);
-  font-size: 0.72em;
+  font-size: 0.66em;
   font-weight: 700;
-  line-height: 1.2;
-  opacity: 0.7;
+  letter-spacing: 0.04em;
+  line-height: 1.3;
+  text-align: center;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+
+/* A toggle that is on (the pause button while the playback is held). */
+.button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
 }
 
 @media (hover: none) {

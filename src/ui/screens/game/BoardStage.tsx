@@ -26,21 +26,28 @@ interface Props {
   movePreview?: MovePreview | null;
 }
 
-/** The board with the card just played and the last roll shown on the centre disc. */
+/**
+ * The board with the card just played and the last roll shown on the centre disc. The board
+ * lies tilted back like a board on a table; the card effects and emote bubbles share its plane.
+ */
 export function BoardStage({ s, activePlayer, pieces, spotlight, dice, selectable, onSelectSign, fx = [], bubbles = [], stageRef, movePreview }: Props) {
   const { t } = useLang();
   const boardPieces: BoardPiece[] = s.players.map((p) => ({ id: p.id, element: p.element, sign: ((pieces[p.id] ?? 0) % 12 + 12) % 12 }));
   const traps = s.traps.map((tr) => ({ sign: tr.sign, kind: tr.kind, owner: s.players[tr.owner]!.element }));
   return (
     <div className={styles.stage} ref={stageRef}>
-      <Board
-        pieces={boardPieces}
-        traps={traps}
-        activeId={activePlayer ?? undefined}
-        selectable={selectable}
-        onSelectSign={onSelectSign}
-        movePreview={movePreview}
-      />
+      <div className={styles.tilt}>
+        <Board
+          pieces={boardPieces}
+          traps={traps}
+          activeId={activePlayer ?? undefined}
+          selectable={selectable}
+          onSelectSign={onSelectSign}
+          movePreview={movePreview}
+        />
+        <FxLayer items={fx} />
+        <EmoteBubbles bubbles={bubbles} />
+      </div>
       <div className={styles.centre} aria-live="polite">
         {spotlight && (
           <div key={`${spotlight.p}-${spotlight.face}-${spotlight.kind}`} className={styles.spot}>
@@ -72,8 +79,6 @@ export function BoardStage({ s, activePlayer, pieces, spotlight, dice, selectabl
           </div>
         )}
       </div>
-      <FxLayer items={fx} />
-      <EmoteBubbles bubbles={bubbles} />
     </div>
   );
 }

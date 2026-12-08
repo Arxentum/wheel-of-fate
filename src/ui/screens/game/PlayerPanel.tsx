@@ -105,13 +105,11 @@ export function PlayerPanel({ s, id, active, targetable = false, onTarget, onVie
           <span className={styles.lap}>{finished ? t('game.finished') : t('game.lap', { lap, laps: s.config.laps })}</span>
           <span className={styles.track} aria-hidden="true">
             <span style={{ width: `${Math.min(100, (p.progress / finish) * 100)}%`, background: ELEMENT_COLOR[p.element] }} />
+            {Array.from({ length: s.config.laps - 1 }, (_, i) => (
+              <i key={i} style={{ left: `${((i + 1) / s.config.laps) * 100}%` }} />
+            ))}
           </span>
         </div>
-        <span className={styles.pips} aria-hidden="true" title={t('game.fpTitle')}>
-          {Array.from({ length: s.config.balance.fpCap }, (_, i) => (
-            <i key={i} className={i < p.fp ? styles.pipOn : undefined} />
-          ))}
-        </span>
       </div>
 
       <div className={styles.charRow}>

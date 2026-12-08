@@ -657,5 +657,9 @@
   "tip.ok": "知道了",
   "tip.off": "不再提示",
   "rules.tipsAgain": "重新顯示新手提示",
-  "rules.tipsAgainDone": "下一局會再顯示。"
+  "rules.tipsAgainDone": "下一局會再顯示。",
+  "game.pause": "暫停回放",
+  "game.resume": "繼續回放",
+  "race.label": "到終點的進度：{list}",
+  "race.item": "{player} {n} 格"
 }

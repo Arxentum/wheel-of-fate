@@ -92,7 +92,7 @@
 | `setup.start` | Start game | 開始遊戲 |
 | `setup.orderHint` | The first player moves on by one seat every round. | 每一輪的先手會輪到下一位。 |
 
-### 游戏画面（109）
+### 游戏画面（113）
 
 | 键 | EN | 繁中 |
 |---|---|---|
@@ -205,6 +205,10 @@
 | `tip.move` | The board marks where you will land. Move now, reroll for {reroll\|Fate Point\|Fate Points}, or boost +1 for {boost\|Fate Point\|Fate Points}. | 星盤上標出了你會停在哪裡。現在前進、花 {reroll} 命運點重擲，或花 {boost} 命運點加速 +1 格。 |
 | `tip.ok` | Got it | 知道了 |
 | `tip.off` | No more tips | 不再提示 |
+| `game.pause` | Pause the playback | 暫停回放 |
+| `game.resume` | Resume the playback | 繼續回放 |
+| `race.label` | Progress to the finish: {list} | 到終點的進度：{list} |
+| `race.item` | {player} {n\|space\|spaces} | {player} {n} 格 |
 
 ### 状态（16）
 
