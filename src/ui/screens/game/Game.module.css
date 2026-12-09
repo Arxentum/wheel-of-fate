@@ -124,7 +124,7 @@ html[lang='zh-Hant'] .brandName {
   column-gap: 16px;
   --rail: 400px;
   --mini-base: 86px;
-  --tray-h: calc(var(--mini-base) * 1.29 + 66px);
+  --tray-h: calc(var(--mini-base) * 1.29 + 80px);
   --avail: calc(100cqw - 16px - var(--rail));
   --board-w: min(var(--avail), 66cqw, calc((100cqh - var(--tray-h) - 10px) / 0.6148));
   --tray-need: calc(var(--mini-base) * 6.6 + 110px);
@@ -700,8 +700,14 @@ html[lang='zh-Hant'] .charName {
 .skillReady,
 .skillCool,
 .skillUsed {
-  background: var(--edge);
-  color: var(--mute);
+  font-family: var(--font-label);
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 1px 7px;
+  border-radius: 5px;
+  white-space: nowrap;
 }
 
 .skillReady {
@@ -715,8 +721,8 @@ html[lang='zh-Hant'] .charName {
 }
 
 .skillUsed {
-  background: var(--mute);
-  color: var(--paper);
+  background: var(--edge);
+  color: var(--mute);
 }
 
 .statuses {
@@ -752,8 +758,14 @@ html[lang='zh-Hant'] .charName {
 
 .statusBad,
 .statusGood {
-  background: color-mix(in srgb, var(--water) 14%, var(--paper));
-  color: var(--water);
+  font-family: var(--font-label);
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 0 6px;
+  border-radius: 5px;
+  cursor: help;
 }
 
 .statusBad {
@@ -762,9 +774,8 @@ html[lang='zh-Hant'] .charName {
 }
 
 .statusGood {
-  background: var(--water);
-  color: var(--paper);
-  border-color: var(--water);
+  background: color-mix(in srgb, var(--water) 14%, var(--paper));
+  color: var(--water);
 }
 
 .statusBad small {
@@ -798,10 +809,28 @@ html[lang='zh-Hant'] .charName {
   min-width: 0;
 }
 
-@container decision (max-width: 500px) {
+/* Narrower: the other steps keep only their number disc. */
+@container decision (max-width: 556px) {
+  .steps {
+    gap: 4px;
+  }
+
   .step .stepName,
   .stepDone .stepName {
     display: none;
+  }
+
+  .steps .step,
+  .steps .stepDone {
+    padding: 0;
+    height: auto;
+    border-color: transparent;
+    background: none;
+  }
+
+  .steps .stepDone .stepNo {
+    background: var(--cream);
+    border-color: var(--cream);
   }
 }
 
@@ -837,20 +866,30 @@ html[lang='zh-Hant'] .turnOf {
   margin: 0;
   padding: 0;
   display: flex;
-  gap: 3px;
-}
-
-/* Each step as wide as its label needs, the spare width shared out. */
-.steps li {
-  flex: 1 0 auto;
+  flex-wrap: nowrap;
+  gap: 6px;
 }
 
 .step,
 .stepNow,
 .stepDone {
-  color: var(--ink);
-  background: var(--cream);
-  border-color: var(--cream);
+  flex: 0 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 9px 0 4px;
+  border: 1px solid var(--edge);
+  border-radius: 999px;
+  background: var(--paper);
+  font-family: var(--font-label);
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  white-space: nowrap;
+  transition: background var(--normal) var(--ease), color var(--normal) var(--ease), border-color var(--normal) var(--ease);
 }
 
 html[lang='zh-Hant'] .steps li {
@@ -862,25 +901,44 @@ html[lang='zh-Hant'] .steps li {
 }
 
 .stepDone {
-  color: var(--ink);
+  color: var(--mute);
   background: var(--cream);
+  border-color: var(--cream);
 }
 
 .stepNow {
-  background: var(--paper);
   color: var(--ink);
-  border: 1.5px solid var(--ink);
+  border-color: var(--ink);
+  box-shadow: var(--shadow-1);
 }
 
+/* The step's number in a small disc (drawn, not a circled-digit character). */
 .stepNo {
-  display: inline-grid;
+  display: grid;
   place-items: center;
-  width: 15px;
-  height: 15px;
-  border-radius: 50%;
-  border: 1.5px solid currentColor;
-  font-size: 10px;
   flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1.2px solid currentColor;
+  font-family: var(--font-label);
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  letter-spacing: 0;
+}
+
+.stepNow .stepNo {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+
+.stepName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.4;
 }
 
 .decisionBody {
@@ -1176,10 +1234,10 @@ html[lang='zh-Hant'] .logHead {
 .handCards {
   grid-area: cards;
   display: flex;
-  gap: 10px;
+  gap: 8px;
   align-items: flex-end;
   justify-content: safe center;
-  padding-top: 14px;
+  padding: 30px 6px 6px;
   overflow-x: auto;
 }
 
@@ -1827,9 +1885,23 @@ html[lang='zh-Hant'] .bubble {
   display: flex;
 }
 
-/* ---------- Hand: the card in full while the mouse rests on it ---------- */
+/* ---------- Hand: a gentle fan on the table; the card in full while the mouse rests on it ---------- */
 .handSlot {
+  position: relative;
   display: flex;
+  transform-origin: 50% 100%;
+  transform: translateY(var(--fan-rise, 0)) rotate(var(--fan-turn, 0));
+  transition: transform var(--normal) var(--ease);
+  --mini-shadow: 0 1px 2px rgb(70 50 30 / 14%), 0 12px 20px -8px rgb(70 50 30 / 42%);
+}
+
+.handSlot:hover {
+  z-index: 2;
+}
+
+/* More than five cards overlap, so the fan keeps the width of five. */
+.handSlot + .handSlot {
+  margin-left: min(0px, calc((5 - var(--hand-n, 5)) * (var(--mini-w) + 8px) / (var(--hand-n, 5) - 1)));
 }
 
 .handPreview {

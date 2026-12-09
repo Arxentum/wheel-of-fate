@@ -184,7 +184,7 @@ html[lang='zh-Hant'] .name {
     transform var(--fast) var(--ease),
     box-shadow var(--fast) var(--ease),
     opacity var(--fast) var(--ease);
-  box-shadow: var(--shadow-2);
+  box-shadow: var(--mini-shadow, var(--shadow-2));
 }
 
 button.mini {

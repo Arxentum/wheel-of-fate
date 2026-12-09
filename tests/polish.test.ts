@@ -3,6 +3,7 @@ import { applyActionMut, chooseBotAction, createGame, type GameEvent, type GameS
 import { movePreviewFor } from '../src/ui/game/movePreview';
 import { gameStats } from '../src/ui/game/stats';
 import { tipFor, type TipId } from '../src/ui/game/tips';
+import { fanPose } from '../src/ui/game/fan';
 import { cellElement, raceMarks, spread } from '../src/ui/game/race';
 
 function playGame(seed: string, n = 3) {
@@ -123,5 +124,24 @@ describe('race strip', () => {
     const edge = spread([5, 5], 28, 10, 1000);
     expect(edge[0]).toBe(10);
     expect(edge[1]).toBe(38);
+  });
+});
+
+describe('hand fan', () => {
+  it('turns the cards out from the middle and raises the middle along an arc', () => {
+    const five = [0, 1, 2, 3, 4].map((i) => fanPose(i, 5));
+    expect(five.map((p) => p.turn)).toEqual([-7, -3.5, 0, 3.5, 7]);
+    expect(five[2]!.rise).toBe(12);
+    expect(five[0]!.rise).toBe(0);
+    expect(five[4]!.rise).toBe(0);
+    expect(five[1]!.rise).toBe(five[3]!.rise);
+    expect(five[1]!.rise).toBeGreaterThan(0);
+  });
+
+  it('keeps a single card straight and a long hand within the same arc', () => {
+    expect(fanPose(0, 1)).toEqual({ turn: 0, rise: 0 });
+    const eight = Array.from({ length: 8 }, (_, i) => fanPose(i, 8));
+    expect(Math.max(...eight.map((p) => Math.abs(p.turn)))).toBeLessThanOrEqual(9);
+    expect(Math.max(...eight.map((p) => p.rise))).toBeLessThanOrEqual(12);
   });
 });

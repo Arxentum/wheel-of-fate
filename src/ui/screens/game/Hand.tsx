@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { cardDef, type CardUid, type GameState, type PlayerId } from '../../../engine';
 import { Card, CardBack, MiniCard } from '../../components/Card';
+import { fanPose } from '../../game/fan';
 import { useLang } from '../../hooks/useLang';
 import styles from './Game.module.css';
 
@@ -55,13 +56,14 @@ export function Hand({ s, viewer, clickable, dimmed, selected, onCard, hint }: P
         <h2 className={styles.panelTitle}>{me ? t('game.yourHand', { player: t(`player.${me.element}`) }) : watching ? t('game.watching') : t('game.handHidden')}</h2>
         {hint && <p className={styles.handHint}>{hint}</p>}
       </div>
-      <div className={styles.handCards}>
+      <div className={styles.handCards} style={{ ['--hand-n' as string]: me?.hand.length ?? 0 }}>
         {me
-          ? me.hand.map((uid) => (
+          ? me.hand.map((uid, i) => (
               <span
                 key={uid}
                 data-hand-card=""
                 className={styles.handSlot}
+                style={fanStyle(i, me.hand.length)}
                 onPointerMove={(e) => e.pointerType === 'mouse' && startHover(uid, e.currentTarget)}
                 onPointerLeave={endHover}
                 onPointerDown={endHover}
@@ -95,4 +97,9 @@ export function Hand({ s, viewer, clickable, dimmed, selected, onCard, hint }: P
       </div>
     </section>
   );
+}
+
+function fanStyle(i: number, n: number): CSSProperties {
+  const { turn, rise } = fanPose(i, n);
+  return { ['--fan-turn' as string]: `${turn}deg`, ['--fan-rise' as string]: `${-rise}px` };
 }
