@@ -37,9 +37,11 @@ interface Props {
   onShowResults?: () => void;
   /** Extra control at the end of the header (the emote button). */
   extra?: React.ReactNode;
+  /** Shown at the bottom of the panel (the first-game tip). */
+  footer?: React.ReactNode;
 }
 
-export function DecisionPanel({ c, v, ui, setUi, selected, setSelected, onShowResults, extra }: Props) {
+export function DecisionPanel({ c, v, ui, setUi, selected, setSelected, onShowResults, extra, footer }: Props) {
   const { t } = useLang();
   const s = v.latest;
   const shown = v.shown;
@@ -101,6 +103,7 @@ export function DecisionPanel({ c, v, ui, setUi, selected, setSelected, onShowRe
     >
       {header}
       <div className={styles.decisionBody}>{body}</div>
+      {footer}
     </section>
   );
 }

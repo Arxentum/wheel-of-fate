@@ -3,7 +3,7 @@
   align-items: center;
   gap: 18px;
   padding: 12px 20px;
-  border-bottom: var(--line-bold) solid var(--ink);
+  border-bottom: var(--line) solid var(--edge-strong);
   background: var(--bg);
 }
 

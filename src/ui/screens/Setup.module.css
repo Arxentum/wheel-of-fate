@@ -23,8 +23,9 @@
 }
 
 .links a {
+  border-radius: var(--radius);
   padding: 8px 14px;
-  border: var(--line-bold) solid var(--ink);
+  border: var(--line) solid var(--edge-strong);
   color: var(--ink);
   text-decoration: none;
   font-family: var(--font-label);
@@ -33,13 +34,13 @@
   letter-spacing: 0.04em;
   text-transform: uppercase;
   background: var(--paper);
-  box-shadow: 4px 4px 0 var(--ink);
+  box-shadow: var(--shadow-2);
   transition: transform var(--fast) var(--ease), box-shadow var(--fast) var(--ease);
 }
 
 .links a:hover {
-  transform: translate(-2px, -2px);
-  box-shadow: 6px 6px 0 var(--ink);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-2);
 }
 
 .hero {
@@ -86,7 +87,7 @@ html[lang='zh-Hant'] .title {
 }
 
 .facts li {
-  border-left: var(--line-bold) solid var(--ink);
+  border-left: var(--line) solid var(--edge-strong);
   padding-left: 12px;
   font-size: 17px;
 }
@@ -104,9 +105,10 @@ html[lang='zh-Hant'] .title {
 }
 
 .panel {
-  border: var(--line-bold) solid var(--ink);
+  border-radius: 20px;
+  border: var(--line) solid var(--edge-strong);
   background: var(--paper);
-  box-shadow: 10px 10px 0 var(--ink);
+  box-shadow: var(--shadow-3);
   padding: 20px 26px 22px;
 }
 
@@ -138,11 +140,13 @@ html[lang='zh-Hant'] .title {
 }
 
 .seat {
+  border-radius: 12px;
+  overflow: hidden;
   display: grid;
   grid-template-columns: 10px 46px 1fr auto;
   align-items: center;
   gap: 12px;
-  border: var(--line) solid var(--ink);
+  border: var(--line) solid var(--edge-strong);
   padding: 5px 10px 5px 0;
   transition: opacity var(--normal) var(--ease);
 }
@@ -173,11 +177,12 @@ html[lang='zh-Hant'] .seatName {
 }
 
 .seatOrder {
+  border-radius: 6px;
   display: inline-grid;
   place-items: center;
   width: 24px;
   height: 24px;
-  border: var(--line) solid var(--ink);
+  border: var(--line) solid var(--edge-strong);
   font-size: 14px;
   font-family: var(--font-label);
 }
@@ -216,8 +221,9 @@ html[lang='zh-Hant'] .seatName {
 }
 
 .seed {
+  border-radius: 8px;
   font: inherit;
-  border: var(--line) solid var(--ink);
+  border: var(--line) solid var(--edge-strong);
   padding: 4px 8px;
   width: 200px;
   background: var(--bg);

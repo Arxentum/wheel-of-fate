@@ -663,5 +663,6 @@
   "race.label": "Progress to the finish: {list}",
   "race.item": "{player} {n|space|spaces}",
   "game.logMore": "Show all",
-  "game.logLess": "Fold"
+  "game.logLess": "Fold",
+  "tip.sep": ": "
 }

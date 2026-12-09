@@ -3,7 +3,7 @@
   align-items: center;
   gap: 28px;
   padding: 14px 40px;
-  border-bottom: var(--line-bold) solid var(--ink);
+  border-bottom: var(--line) solid var(--edge-strong);
   background: var(--bg);
   position: sticky;
   top: 0;
@@ -48,6 +48,7 @@ html[lang='zh-Hant'] .name {
 }
 
 .link {
+  border-radius: 999px;
   display: flex;
   align-items: baseline;
   gap: 6px;
@@ -64,14 +65,15 @@ html[lang='zh-Hant'] .name {
 }
 
 .link:hover {
-  border-color: var(--ink);
+  background: var(--cream);
 }
 
 .on,
 .on:hover {
-  background: var(--ink);
-  color: var(--bg);
-  border-color: var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  border-color: var(--edge);
+  box-shadow: var(--shadow-1);
 }
 
 .no {

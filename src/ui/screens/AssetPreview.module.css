@@ -9,7 +9,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  border-bottom: var(--line-bold) solid var(--ink);
+  border-bottom: var(--line) solid var(--edge-strong);
   padding-bottom: 20px;
 }
 
@@ -111,7 +111,7 @@
   display: flex;
   align-items: center;
   gap: 14px;
-  border: var(--line-bold) solid var(--ink);
+  border: var(--line) solid var(--edge-strong);
   background: var(--paper);
   padding: 14px 16px;
 }
@@ -145,7 +145,7 @@
 }
 
 .card {
-  border: var(--line-bold) solid var(--ink);
+  border: var(--line) solid var(--edge-strong);
   background: var(--paper);
 }
 
@@ -163,7 +163,7 @@
 }
 
 .cardName {
-  border-top: var(--line-bold) solid var(--ink);
+  border-top: var(--line) solid var(--edge-strong);
   padding: 6px 8px;
   font-family: var(--font-label);
   font-weight: 700;
@@ -200,7 +200,7 @@
   flex-direction: column;
   align-items: center;
   gap: 6px;
-  border: var(--line) solid var(--ink);
+  border: var(--line) solid var(--edge-strong);
   background: var(--paper);
   padding: 12px 8px 8px;
   font-family: var(--font-label);

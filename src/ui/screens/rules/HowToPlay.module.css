@@ -33,7 +33,7 @@
   list-style: none;
   margin: 0;
   padding: 0;
-  border-left: var(--line-bold) solid var(--ink);
+  border-left: var(--line) solid var(--edge-strong);
 }
 
 .tocLink {
@@ -59,8 +59,10 @@
 
 .tocOn,
 .tocOn:hover {
-  background: var(--ink);
-  color: var(--bg);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--shadow-1);
 }
 
 .tocNo {
@@ -75,7 +77,7 @@
 }
 
 .head {
-  border-bottom: var(--line-bold) solid var(--ink);
+  border-bottom: var(--line) solid var(--edge-strong);
   padding-bottom: 22px;
   margin-bottom: 8px;
 }
@@ -97,6 +99,7 @@ html[lang='zh-Hant'] .title {
 }
 
 .motto {
+  border-radius: 12px;
   display: inline-block;
   margin: 16px 0 0;
   padding: 6px 12px;
@@ -166,6 +169,7 @@ html[lang='zh-Hant'] .h2 {
 }
 
 .bullets li::before {
+  border-radius: 2px;
   content: '';
   position: absolute;
   left: 2px;
@@ -197,11 +201,12 @@ html[lang='zh-Hant'] .h2 {
 }
 
 .quickItem {
+  border-radius: 14px;
   position: relative;
-  border: var(--line-bold) solid var(--ink);
+  border: var(--line) solid var(--edge-strong);
   background: var(--paper);
   padding: 22px 18px 18px;
-  box-shadow: 6px 6px 0 var(--ink);
+  box-shadow: var(--shadow-2);
 }
 
 .quickItem::before {
@@ -263,11 +268,12 @@ html[lang='zh-Hant'] .h2 {
 
 /* ---------- Setup ---------- */
 .rotation {
+  border-radius: 14px;
   display: grid;
   gap: 6px;
   margin: 4px 0 14px;
   padding: 12px 14px;
-  border: var(--line) solid var(--ink);
+  border: var(--line) solid var(--edge-strong);
   background: var(--paper);
 }
 
@@ -298,6 +304,7 @@ html[lang='zh-Hant'] .h2 {
 }
 
 .firstTag {
+  border-radius: 5px;
   font-family: var(--font-label);
   font-weight: 700;
   font-size: 11px;
@@ -312,7 +319,7 @@ html[lang='zh-Hant'] .h2 {
   list-style: none;
   margin: 0;
   padding: 0;
-  border-top: var(--line-bold) solid var(--ink);
+  border-top: var(--line) solid var(--edge-strong);
 }
 
 .step {
@@ -320,10 +327,11 @@ html[lang='zh-Hant'] .h2 {
   grid-template-columns: 64px 1fr;
   gap: 18px;
   padding: 14px 0;
-  border-bottom: var(--line) solid var(--ink);
+  border-bottom: var(--line) solid var(--edge-strong);
 }
 
 .stepNo {
+  border-radius: 14px;
   display: grid;
   place-items: center;
   width: 56px;
@@ -348,11 +356,12 @@ html[lang='zh-Hant'] .h2 {
 }
 
 .optional {
+  border-radius: 14px;
   font-family: var(--font-label);
   font-weight: 700;
   font-size: 13px;
   letter-spacing: 0.06em;
-  border: var(--line) solid var(--ink);
+  border: var(--line) solid var(--edge-strong);
   padding: 0 6px;
 }
 
@@ -364,20 +373,22 @@ html[lang='zh-Hant'] .h2 {
 }
 
 .option {
+  border-radius: 12px;
   display: grid;
   grid-template-columns: 34px 1fr;
   gap: 10px;
-  border: var(--line) solid var(--ink);
+  border: var(--line) solid var(--edge-strong);
   background: var(--paper);
   padding: 10px 12px;
 }
 
 .optionLetter {
+  border-radius: 8px;
   display: grid;
   place-items: center;
   width: 34px;
   height: 34px;
-  border: var(--line) solid var(--ink);
+  border: var(--line) solid var(--edge-strong);
   font-family: var(--font-title);
   font-size: 20px;
 }
@@ -393,10 +404,12 @@ html[lang='zh-Hant'] .h2 {
 
 /* ---------- Upright / reversed ---------- */
 .sidesGrid {
+  border-radius: 14px;
+  overflow: hidden;
   display: grid;
   grid-template-columns: 1fr 1fr;
   margin-bottom: 22px;
-  border: var(--line-bold) solid var(--ink);
+  border: var(--line) solid var(--edge-strong);
 }
 
 .sideUp,
@@ -469,7 +482,7 @@ html[lang='zh-Hant'] .h2 {
 
 /* ---------- Cards ---------- */
 .table {
-  border-top: var(--line-bold) solid var(--ink);
+  border-top: var(--line) solid var(--edge-strong);
 }
 
 .row {
@@ -478,15 +491,16 @@ html[lang='zh-Hant'] .h2 {
   gap: 14px;
   align-items: center;
   padding: 10px 0;
-  border-bottom: var(--line) solid var(--ink);
+  border-bottom: var(--line) solid var(--edge-strong);
   font-size: 15px;
 }
 
 .thumb {
+  border-radius: 6px;
   position: relative;
   width: 54px;
   aspect-ratio: 390 / 503;
-  border: var(--line) solid var(--ink);
+  border: var(--line) solid var(--edge-strong);
   overflow: hidden;
   background: var(--cream);
 }
@@ -540,11 +554,12 @@ html[lang='zh-Hant'] .h2 {
 }
 
 .fuel {
+  border-radius: 12px;
   display: inline-flex;
   gap: 2px;
   padding: 1px 4px;
   background: var(--paper);
-  border: 1px solid var(--ink);
+  border: var(--line) solid var(--edge-strong);
 }
 
 .majorRow {
@@ -560,9 +575,11 @@ html[lang='zh-Hant'] .h2 {
 
 /* ---------- Fate Points ---------- */
 .fpGrid {
+  border-radius: 14px;
+  overflow: hidden;
   display: grid;
   grid-template-columns: 1.4fr 1fr;
-  border: var(--line-bold) solid var(--ink);
+  border: var(--line) solid var(--edge-strong);
 }
 
 .fpCol {
@@ -572,7 +589,7 @@ html[lang='zh-Hant'] .h2 {
 
 .fpSpend {
   background: var(--cream);
-  border-left: var(--line-bold) solid var(--ink);
+  border-left: var(--line) solid var(--edge-strong);
 }
 
 .fpHead {
@@ -613,10 +630,11 @@ html[lang='zh-Hant'] .h2 {
 
 .statusGood,
 .statusBad {
+  border-radius: 10px;
   display: grid;
   gap: 4px;
   padding: 10px 12px;
-  border: var(--line) solid var(--ink);
+  border: var(--line) solid var(--edge-strong);
   background: var(--paper);
   border-left-width: 10px;
 }
@@ -655,12 +673,13 @@ html[lang='zh-Hant'] .h2 {
 }
 
 .trap {
+  border-radius: 12px;
   display: grid;
   grid-template-columns: 40px 1fr;
   gap: 12px;
   align-items: start;
   padding: 12px 14px;
-  border: var(--line) solid var(--ink);
+  border: var(--line) solid var(--edge-strong);
   background: var(--paper);
 }
 
@@ -678,7 +697,8 @@ html[lang='zh-Hant'] .h2 {
 
 /* ---------- Winning ---------- */
 .win {
-  border: var(--line-bold) solid var(--ink);
+  border-radius: 14px;
+  border: var(--line) solid var(--edge-strong);
   padding: 16px 20px 6px;
   background:
     repeating-linear-gradient(45deg, var(--ink) 0 10px, var(--bg) 10px 20px) left / 14px 100% no-repeat,

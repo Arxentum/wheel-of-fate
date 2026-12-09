@@ -9,7 +9,7 @@
 }
 
 .head {
-  border-bottom: var(--line-bold) solid var(--ink);
+  border-bottom: var(--line) solid var(--edge-strong);
   padding-bottom: 20px;
 }
 
@@ -30,13 +30,14 @@ html[lang='zh-Hant'] .title {
 }
 
 .toolbar {
+  border-radius: 14px;
   display: flex;
   flex-wrap: wrap;
   gap: 14px 28px;
   align-items: center;
   margin-top: 20px;
   padding: 12px 16px;
-  border: var(--line) solid var(--ink);
+  border: var(--line) solid var(--edge-strong);
   background: var(--paper);
   position: sticky;
   top: 66px;
@@ -72,7 +73,7 @@ html[lang='zh-Hant'] .title {
   align-items: baseline;
   flex-wrap: wrap;
   gap: 6px 18px;
-  border-bottom: var(--line-bold) solid var(--ink);
+  border-bottom: var(--line) solid var(--edge-strong);
   padding-bottom: 8px;
   margin-bottom: 22px;
 }
@@ -143,13 +144,14 @@ html[lang='zh-Hant'] .groupHead h2 {
 }
 
 .badge {
+  border-radius: 6px;
   font-family: var(--font-label);
   font-weight: 700;
   font-size: 12px;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   background: var(--earth);
-  border: 1px solid var(--ink);
+  border: var(--line) solid var(--edge-strong);
   padding: 0 6px;
 }
 
@@ -188,7 +190,8 @@ html[lang='zh-Hant'] .groupHead h2 {
 }
 
 .face {
-  border: var(--line) solid var(--ink);
+  border-radius: 12px;
+  border: var(--line) solid var(--edge-strong);
   background: var(--paper);
   padding: 10px 14px;
   margin-bottom: 10px;
@@ -261,13 +264,15 @@ html[lang='zh-Hant'] .embedded .title {
 
 /* ---------- Effect preview on a small board ---------- */
 .effect {
+  border-radius: 12px;
+  overflow: hidden;
   display: grid;
   grid-template-columns: 220px 1fr;
   gap: 14px;
   align-items: center;
   margin-top: 4px;
   padding: 8px 10px;
-  border: var(--line) solid var(--ink);
+  border: var(--line) solid var(--edge-strong);
   background: var(--cream);
 }
 

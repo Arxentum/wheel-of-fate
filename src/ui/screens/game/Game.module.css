@@ -14,11 +14,10 @@
 .topbar {
   display: flex;
   align-items: center;
-  gap: 16px;
-  padding: 6px 16px;
-  min-height: 52px;
-  border-bottom: var(--line-bold) solid var(--ink);
-  background: var(--bg);
+  gap: 14px;
+  padding: 8px 18px;
+  min-height: 56px;
+  border-bottom: var(--line) solid var(--edge);
 }
 
 .brand {
@@ -57,14 +56,15 @@ html[lang='zh-Hant'] .brandName {
 }
 
 .round {
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--cream);
+  color: var(--ink);
   font-family: var(--font-label);
   font-weight: 700;
-  font-size: 17px;
+  font-size: 16px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  padding: 2px 10px;
+  padding: 3px 12px;
+  border-radius: 999px;
 }
 
 .lapsGoal {
@@ -265,15 +265,6 @@ html[lang='zh-Hant'] .raceLabel {
 }
 
 /* A constructivist corner beside the board. */
-.ornament {
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: 84px;
-  height: 84px;
-  pointer-events: none;
-}
-
 /* The playback is held (pause button). */
 .heldBadge {
   position: absolute;
@@ -281,7 +272,8 @@ html[lang='zh-Hant'] .raceLabel {
   left: 6px;
   z-index: 5;
   margin: 0;
-  padding: 3px 10px;
+  padding: 3px 12px;
+  border-radius: 999px;
   background: var(--ink);
   color: var(--paper);
   font-family: var(--font-label);
@@ -314,8 +306,9 @@ html[lang='zh-Hant'] .heldBadge {
   align-items: center;
   gap: 2.4cqw;
   background: var(--paper);
-  border: var(--line-bold) solid var(--ink);
-  box-shadow: 4px 4px 0 var(--ink);
+  border: var(--line) solid var(--edge);
+  border-radius: 14px;
+  box-shadow: var(--shadow-3);
   padding: 1.6cqw;
   animation: pop 260ms var(--ease);
 }
@@ -386,19 +379,21 @@ html[lang='zh-Hant'] .spotText strong {
   place-items: center;
   width: 7.5cqw;
   height: 7.5cqw;
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--paper);
+  color: var(--ink);
   font-family: var(--font-title);
   font-size: 5cqw;
   line-height: 1;
-  border: 3px solid var(--ink);
+  border: 1.5px solid var(--edge-strong);
+  border-radius: 1.6cqw;
+  box-shadow: var(--shadow-2);
   animation: roll 420ms var(--ease);
 }
 
 .dieLow {
-  background: var(--paper);
+  background: var(--cream);
   color: var(--mute);
-  border-color: var(--mute);
+  box-shadow: none;
 }
 
 @keyframes pop {
@@ -420,15 +415,14 @@ html[lang='zh-Hant'] .spotText strong {
 /* ---------- Player panels ---------- */
 .player {
   position: relative;
-  border: 3px solid var(--ink);
-  border-radius: 12px;
+  border-radius: 14px;
   background: var(--paper);
-  padding: 6px 8px 6px 15px;
+  padding: 7px 9px 7px 14px;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
   column-gap: 9px;
-  box-shadow: 3px 3px 0 var(--ink);
+  box-shadow: var(--shadow-2);
   transition: box-shadow var(--normal) var(--ease), transform var(--normal) var(--ease);
 }
 
@@ -436,11 +430,11 @@ html[lang='zh-Hant'] .spotText strong {
 .seatCard {
   width: 38px;
   aspect-ratio: 390 / 503;
-  border: 2px solid var(--ink);
+  border: 1px solid var(--edge-strong);
   border-radius: 5px;
   overflow: hidden;
   background: var(--paper);
-  box-shadow: 2px 2px 0 var(--ink);
+  box-shadow: var(--shadow-1);
   transition: transform 360ms var(--ease);
 }
 
@@ -453,7 +447,7 @@ html[lang='zh-Hant'] .spotText strong {
 
 .seatCard[data-side='reversed'] {
   transform: rotate(180deg);
-  box-shadow: -2px -2px 0 var(--ink);
+  box-shadow: var(--shadow-1);
 }
 
 .seatBody {
@@ -494,21 +488,22 @@ html[lang='zh-Hant'] .spotText strong {
 }
 
 .playerActive {
-  box-shadow: 6px 6px 0 var(--ink);
-  transform: translate(-2px, -2px);
+  box-shadow: var(--shadow-3), 0 0 0 1.5px var(--edge-strong);
+  transform: translateY(-2px);
 }
 
 .playerTarget {
-  outline: 4px dashed var(--fire);
-  outline-offset: 2px;
+  outline: 2px dashed var(--fire);
+  outline-offset: 3px;
 }
 
 .playerBar {
   position: absolute;
   left: 0;
-  top: 0;
-  bottom: 0;
-  width: 8px;
+  top: 10px;
+  bottom: 10px;
+  width: 4px;
+  border-radius: 0 3px 3px 0;
 }
 
 .playerHead {
@@ -536,8 +531,9 @@ html[lang='zh-Hant'] .playerName {
   font-family: var(--font-label);
   font-weight: 700;
   font-size: 12px;
-  color: var(--paper);
-  background: var(--ink);
+  color: #fff;
+  background: var(--primary);
+  border-radius: 5px;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   padding: 0 5px;
@@ -550,14 +546,15 @@ html[lang='zh-Hant'] .playerName {
   font-size: 12px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  background: var(--earth);
-  color: var(--ink);
-  padding: 1px 6px;
+  background: color-mix(in srgb, var(--fire) 12%, var(--paper));
+  color: var(--fire);
+  border-radius: 5px;
+  padding: 0 6px;
 }
 
 .targetButton {
   margin-left: auto;
-  border: var(--line-bold) solid var(--ink);
+  border: var(--line) solid var(--edge-strong);
   background: var(--fire);
   color: var(--paper);
   font-family: var(--font-label);
@@ -634,10 +631,11 @@ html[lang='zh-Hant'] .sign {
 }
 
 .miniBack {
-  width: 13px;
-  height: 18px;
-  border: 2px solid var(--ink);
+  width: 12px;
+  height: 16px;
+  border-radius: 2px;
   background: linear-gradient(135deg, var(--fire) 0 25%, var(--earth) 25% 50%, var(--air) 50% 75%, var(--water) 75%);
+  box-shadow: 0 0 0 1px var(--paper), 0 0 0 1.5px var(--edge-strong);
 }
 
 .charRow {
@@ -657,9 +655,10 @@ html[lang='zh-Hant'] .sign {
   grid-template-columns: auto minmax(0, max-content) minmax(0, 1fr) auto;
   align-items: center;
   gap: 6px;
-  border: var(--line) solid var(--ink);
-  background: var(--bg);
-  padding: 1px 6px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--cream);
+  padding: 2px 4px 2px 8px;
   line-height: 1.25;
   font: inherit;
   text-align: left;
@@ -668,7 +667,7 @@ html[lang='zh-Hant'] .sign {
 }
 
 .character:hover {
-  background: var(--cream);
+  background: #e2dbcc;
 }
 
 .charSide {
@@ -701,22 +700,17 @@ html[lang='zh-Hant'] .charName {
 .skillReady,
 .skillCool,
 .skillUsed {
-  font-family: var(--font-label);
-  font-weight: 700;
-  font-size: 11px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  padding: 1px 6px;
-  white-space: nowrap;
+  background: var(--edge);
+  color: var(--mute);
 }
 
 .skillReady {
-  background: var(--air);
-  color: var(--paper);
+  background: color-mix(in srgb, var(--air) 14%, var(--paper));
+  color: var(--air);
 }
 
 .skillCool {
-  background: var(--cream);
+  background: var(--paper);
   color: var(--mute);
 }
 
@@ -758,20 +752,13 @@ html[lang='zh-Hant'] .charName {
 
 .statusBad,
 .statusGood {
-  font-family: var(--font-label);
-  font-weight: 700;
-  font-size: 12px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  padding: 1px 6px;
-  border: var(--line) solid var(--ink);
-  cursor: help;
+  background: color-mix(in srgb, var(--water) 14%, var(--paper));
+  color: var(--water);
 }
 
 .statusBad {
-  background: var(--paper);
+  background: color-mix(in srgb, var(--fire) 12%, var(--paper));
   color: var(--fire);
-  border-color: var(--fire);
 }
 
 .statusGood {
@@ -788,18 +775,18 @@ html[lang='zh-Hant'] .charName {
 /* ---------- Decision ---------- */
 .decision {
   min-height: 0;
-  border: 3px solid var(--ink);
-  border-radius: 12px;
+  border-radius: var(--radius-l);
   overflow: hidden;
   background: var(--paper);
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
   container: decision / inline-size;
+  box-shadow: var(--shadow-2);
 }
 
 .decisionHead {
-  border-bottom: var(--line) solid var(--ink);
-  padding: 6px 10px;
+  border-bottom: var(--line) solid var(--edge);
+  padding: 8px 12px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -861,19 +848,9 @@ html[lang='zh-Hant'] .turnOf {
 .step,
 .stepNow,
 .stepDone {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 3px;
-  padding: 1px 3px;
-  border: var(--line) solid var(--ink);
-  font-family: var(--font-label);
-  font-weight: 700;
-  font-size: 11px;
-  letter-spacing: 0;
-  text-transform: uppercase;
-  white-space: nowrap;
-  transition: background var(--normal) var(--ease), color var(--normal) var(--ease);
+  color: var(--ink);
+  background: var(--cream);
+  border-color: var(--cream);
 }
 
 html[lang='zh-Hant'] .steps li {
@@ -882,7 +859,6 @@ html[lang='zh-Hant'] .steps li {
 
 .step {
   color: var(--mute);
-  border-color: var(--mute);
 }
 
 .stepDone {
@@ -891,8 +867,9 @@ html[lang='zh-Hant'] .steps li {
 }
 
 .stepNow {
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--paper);
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
 }
 
 .stepNo {
@@ -961,8 +938,10 @@ html[lang='zh-Hant'] .prompt {
 }
 
 .option {
-  border: var(--line) solid var(--ink);
-  padding: 4px 8px;
+  border: var(--line) solid var(--edge);
+  border-radius: 12px;
+  background: #f8f5ef;
+  padding: 6px 10px;
   display: grid;
   grid-template-columns: 34px minmax(0, 1fr) auto;
   gap: 10px;
@@ -1027,9 +1006,10 @@ html[lang='zh-Hant'] .option strong {
   font-weight: 700;
   font-size: 11px;
   letter-spacing: 0.06em;
-  background: var(--ink);
-  color: var(--paper);
-  padding: 0 4px;
+  background: var(--cream);
+  color: var(--ink);
+  border-radius: 5px;
+  padding: 0 5px;
 }
 
 .buttons {
@@ -1049,7 +1029,7 @@ html[lang='zh-Hant'] .option strong {
 
 .foresight .mini,
 .foresight > button {
-  box-shadow: 2px 2px 0 var(--ink);
+  box-shadow: var(--shadow-1);
 }
 
 .foresightCard {
@@ -1065,52 +1045,23 @@ html[lang='zh-Hant'] .option strong {
 
 /* ---------- Log ---------- */
 .log {
+  position: relative;
   min-height: 0;
-  border: 3px solid var(--ink);
-  border-radius: 12px;
+  border-radius: 14px;
   overflow: hidden;
   background: var(--paper);
+  box-shadow: var(--shadow-2);
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
 }
 
 /* Folded: the latest line only, beside the title. */
-.logFolded {
-  grid-template-rows: auto;
-}
-
-.logFolded .logTop {
-  border-bottom: 0;
-}
-
-.logLatest {
-  flex: 1;
-  min-width: 0;
-  margin: 0;
-  padding-left: 9px;
-  border-left: 3px solid var(--who, var(--mute));
-  font-size: 13px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.logTop {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 4px 8px 4px 10px;
-  border-bottom: var(--line) solid var(--ink);
-}
-
-.logOpen .logTop .panelTitle {
-  margin-right: auto;
-}
-
 .logFilter {
-  padding: 1px 7px;
-  border: var(--line) solid var(--ink);
+  padding: 1px 8px;
+  border: var(--line) solid var(--edge);
+  border-radius: 999px;
   background: var(--paper);
+  color: var(--mute);
   font-family: var(--font-label);
   font-weight: 700;
   font-size: 12px;
@@ -1130,14 +1081,14 @@ html[lang='zh-Hant'] .logFilter {
 
 .log > .panelTitle {
   padding: 6px 10px;
-  border-bottom: var(--line) solid var(--ink);
+  border-bottom: var(--line) solid var(--edge-strong);
 }
 
 .logList {
-  overflow: auto;
-  padding: 6px 10px 10px;
+  overflow: hidden;
+  padding: 8px 12px;
   font-size: 13px;
-  line-height: 1.35;
+  line-height: 1.4;
 }
 
 .logHead {
@@ -1164,9 +1115,12 @@ html[lang='zh-Hant'] .logHead {
 }
 
 .logLine {
-  margin: 0 0 2px;
-  padding-left: 7px;
-  border-left: 3px solid var(--who, transparent);
+  margin: 0;
+  padding: 3px 0 3px 9px;
+  border-left: 3px solid var(--who, var(--edge-strong));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .logLine[data-tone]::before {
@@ -1201,27 +1155,10 @@ html[lang='zh-Hant'] .logHead {
   grid-template-areas: 'cards piles';
   column-gap: 16px;
   align-items: end;
-  padding: 0 26px 18px;
+  padding: 0 10px 12px;
 }
 
 /* The tray: a platform going back from its front edge. */
-.handBar::before {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 64%;
-  border: 3px solid var(--ink);
-  border-bottom-width: 10px;
-  border-radius: 20px;
-  background: linear-gradient(to bottom, #ece1d0, var(--cream));
-  transform: perspective(520px) rotateX(34deg);
-  transform-origin: 50% 100%;
-  box-shadow: 0 18px 24px -16px rgba(17, 17, 17, 0.45);
-}
-
 /* The decision panel already says what to do with the hand; the region is named for screen readers. */
 .handTitle {
   display: none;
@@ -1256,7 +1193,10 @@ html[lang='zh-Hant'] .logHead {
 .piles {
   grid-area: piles;
   display: flex;
-  gap: 10px;
+  align-items: flex-end;
+  gap: 14px;
+  padding-left: 22px;
+  border-left: var(--line) solid var(--edge-strong);
   --mini-w: calc(min(var(--mini-base), calc((var(--table-w) - 110px) / 6.6)) * 0.74);
 }
 
@@ -1278,8 +1218,9 @@ html[lang='zh-Hant'] .logHead {
 .emptyPile {
   width: var(--mini-w);
   aspect-ratio: 390 / 503;
-  border: 3px dashed var(--mute);
-  border-radius: 8px;
+  border-radius: 9px;
+  background: var(--cream);
+  box-shadow: inset 0 2px 6px rgb(70 50 30 / 16%);
 }
 
 /* ---------- Overlays ---------- */
@@ -1307,7 +1248,8 @@ html[lang='zh-Hant'] .logHead {
 }
 
 .faceBox {
-  border: var(--line-bold) solid var(--ink);
+  border: var(--line) solid var(--edge);
+  border-radius: 14px;
   background: var(--paper);
   padding: 10px 12px 12px;
   display: grid;
@@ -1346,7 +1288,7 @@ html[lang='zh-Hant'] .faceBox h3 {
 }
 
 .faceCurrent {
-  box-shadow: 5px 5px 0 var(--ink);
+  box-shadow: var(--shadow-2);
 }
 
 .sideMark {
@@ -1390,9 +1332,10 @@ html[lang='zh-Hant'] .faceBox h3 {
 
 .handoffBox {
   position: relative;
-  border: var(--line-bold) solid var(--ink);
+  border-radius: 22px;
   background: var(--paper);
-  box-shadow: 12px 12px 0 var(--ink);
+  box-shadow: var(--shadow-3);
+  overflow: hidden;
   padding: 40px 56px 44px;
   display: grid;
   justify-items: center;
@@ -1454,14 +1397,15 @@ html[lang='zh-Hant'] .overWinner {
   grid-template-columns: 28px 30px minmax(0, 1fr) auto auto;
   gap: 10px;
   align-items: center;
-  border: var(--line) solid var(--ink);
+  border: var(--line) solid var(--edge);
+  border-radius: 12px;
   background: var(--paper);
   padding: 6px 10px;
 }
 
 .ranking .rankWin {
-  border-width: var(--line-bold);
-  box-shadow: 4px 4px 0 var(--ink);
+  border-color: var(--edge-strong);
+  box-shadow: var(--shadow-2);
 }
 
 .rankPlace {
@@ -1503,6 +1447,25 @@ html[lang='zh-Hant'] .rankName {
   .player {
     padding: 4px 8px 4px 14px;
   }
+
+  .decisionBody {
+    padding: 6px 10px;
+  }
+
+  .decisionBody button[data-variant] {
+    padding: 5px 14px;
+    font-size: 16px;
+  }
+
+  .coach {
+    margin: 0 10px 8px;
+    padding: 5px 10px;
+  }
+
+  .coach p {
+    font-size: 12.5px;
+    line-height: 1.4;
+  }
 }
 
 /* ---------- Large screens: the same table, drawn bigger ---------- */
@@ -1532,14 +1495,14 @@ html[lang='zh-Hant'] .rankName {
 .floater {
   grid-area: 1 / 1;
   transform: translateY(calc(var(--i) * 24px));
-  padding: 1px 8px;
-  border: var(--line) solid var(--ink);
+  padding: 1px 9px;
+  border-radius: 999px;
   font-family: var(--font-label);
   font-weight: 700;
   font-size: 15px;
   letter-spacing: 0.03em;
   white-space: nowrap;
-  box-shadow: 3px 3px 0 var(--ink);
+  box-shadow: var(--shadow-2);
   animation: floatUp 1.7s var(--ease) both;
 }
 
@@ -1607,11 +1570,12 @@ html[lang='zh-Hant'] .floater {
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 12px 22px 12px 16px;
-  background: var(--ink);
+  padding: 12px 24px 12px 16px;
+  background: #2d2723;
   color: var(--paper);
-  border-left: 12px solid var(--accent);
-  box-shadow: 8px 8px 0 var(--accent);
+  border-radius: 14px;
+  border-left: 8px solid var(--accent);
+  box-shadow: var(--shadow-3);
   pointer-events: none;
   animation: bannerIn 1.9s var(--ease) both;
 }
@@ -1675,8 +1639,9 @@ html[lang='zh-Hant'] .banner span {
   gap: 12px;
   align-items: start;
   padding: 10px;
-  border: var(--line) solid var(--ink);
-  background: var(--bg);
+  border: var(--line) solid var(--edge);
+  border-radius: 12px;
+  background: #f8f5ef;
   animation: playedIn 240ms var(--ease);
 }
 
@@ -1692,7 +1657,8 @@ html[lang='zh-Hant'] .banner span {
 }
 
 .playedDark {
-  background: var(--ink);
+  background: #2d2723;
+  border-color: #2d2723;
   color: var(--paper);
 }
 
@@ -1700,7 +1666,7 @@ html[lang='zh-Hant'] .banner span {
   position: relative;
   width: 74px;
   aspect-ratio: 390 / 503;
-  border: var(--line) solid var(--ink);
+  border: var(--line) solid var(--edge-strong);
   overflow: hidden;
   background: var(--paper);
 }
@@ -1759,17 +1725,16 @@ html[lang='zh-Hant'] .playedName {
 
 /* ---------- Your decision: the panel lights up in your colour ---------- */
 .decisionLive {
-  border-color: var(--accent);
-  box-shadow: 6px 6px 0 var(--accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 55%, transparent), var(--shadow-2);
   animation: liveIn 420ms var(--ease);
 }
 
 @keyframes liveIn {
   0% {
-    box-shadow: 0 0 0 var(--accent);
+  box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 0%, transparent), var(--shadow-2);
   }
   60% {
-    box-shadow: 9px 9px 0 var(--accent);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 35%, transparent), var(--shadow-2);
   }
 }
 
@@ -1783,9 +1748,9 @@ html[lang='zh-Hant'] .playedName {
   gap: 6px;
   padding: 4px 10px 4px 5px;
   background: var(--paper);
-  border: var(--line-bold) solid var(--ink);
+  border: var(--line) solid var(--edge-strong);
   border-radius: 18px;
-  box-shadow: 4px 4px 0 var(--ink);
+  box-shadow: var(--shadow-2);
   font-family: var(--font-label);
   font-weight: 700;
   font-size: 16px;
@@ -1807,8 +1772,8 @@ html[lang='zh-Hant'] .bubble {
   width: 16px;
   height: 16px;
   background: var(--paper);
-  border-right: var(--line-bold) solid var(--ink);
-  border-bottom: var(--line-bold) solid var(--ink);
+  border-right: var(--line) solid var(--edge-strong);
+  border-bottom: var(--line) solid var(--edge-strong);
   transform: translateX(-50%) rotate(45deg);
 }
 
@@ -1820,8 +1785,8 @@ html[lang='zh-Hant'] .bubble {
   bottom: auto;
   top: -12px;
   border: 0;
-  border-left: var(--line-bold) solid var(--ink);
-  border-top: var(--line-bold) solid var(--ink);
+  border-left: var(--line) solid var(--edge-strong);
+  border-top: var(--line) solid var(--edge-strong);
 }
 
 @keyframes bubbleIn {
@@ -1912,7 +1877,7 @@ html[lang='zh-Hant'] .overHeading {
 .chart {
   width: 100%;
   height: auto;
-  border: var(--line) solid var(--ink);
+  border: var(--line) solid var(--edge-strong);
   background: var(--paper);
 }
 
@@ -1927,7 +1892,7 @@ html[lang='zh-Hant'] .overHeading {
   width: 100%;
   border-collapse: collapse;
   background: var(--paper);
-  border: var(--line) solid var(--ink);
+  border: var(--line) solid var(--edge-strong);
   font-size: 13px;
 }
 
@@ -1943,7 +1908,7 @@ html[lang='zh-Hant'] .overHeading {
   font-weight: 700;
   font-size: 12px;
   letter-spacing: 0.02em;
-  border-bottom: var(--line) solid var(--ink);
+  border-bottom: var(--line) solid var(--edge-strong);
 }
 
 html[lang='zh-Hant'] .statsTable thead th {
@@ -1975,38 +1940,20 @@ html[lang='zh-Hant'] .statsTable thead th {
 }
 
 .coach {
-  position: absolute;
-  top: 0;
-  right: calc(100% + 18px);
-  width: 300px;
-  z-index: 12;
-  display: grid;
-  gap: 4px;
-  padding: 10px 12px;
-  background: var(--earth);
-  border: var(--line-bold) solid var(--ink);
-  box-shadow: 5px 5px 0 var(--ink);
+  margin: 0 12px 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--earth) 18%, var(--paper));
+  color: #5c4414;
   animation: coachIn 260ms var(--ease);
 }
 
-.coach::after {
-  content: '';
-  position: absolute;
-  right: -11px;
-  top: 16px;
-  width: 16px;
-  height: 16px;
-  background: var(--earth);
-  border-right: var(--line-bold) solid var(--ink);
-  border-top: var(--line-bold) solid var(--ink);
-  transform: rotate(45deg);
-}
-
 .coach strong {
-  font-family: var(--font-label);
   font-weight: 700;
-  font-size: 16px;
-  text-transform: uppercase;
 }
 
 html[lang='zh-Hant'] .coach strong {
@@ -2014,20 +1961,21 @@ html[lang='zh-Hant'] .coach strong {
 }
 
 .coach p {
+  flex: 1 1 240px;
   margin: 0;
-  font-size: 14px;
+  font-size: 13px;
+  line-height: 1.45;
 }
 
 .coachButtons {
   display: flex;
-  gap: 6px;
-  margin-top: 4px;
+  margin-left: auto;
 }
 
 @keyframes coachIn {
   from {
     opacity: 0;
-    translate: 10px 0;
+    translate: 0 6px;
   }
 }
 
@@ -2047,4 +1995,82 @@ html[lang='zh-Hant'] .coach strong {
 .turnIconOn {
   color: var(--ink);
   transform: rotate(180deg);
+}
+
+/* The log's tools in its top right corner. */
+.logTools {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  z-index: 1;
+  display: flex;
+  gap: 4px;
+}
+
+.logLine + .logLine {
+  margin-top: 3px;
+}
+
+/* Opened: the whole game scrolls, lines wrap. */
+.logOpen .logList {
+  overflow: auto;
+  padding-top: 30px;
+}
+
+.logOpen .logLine {
+  white-space: normal;
+}
+
+/* Short screens keep three standing lines. */
+@media (max-height: 800px) {
+  .log:not(.logOpen) .logLine:nth-child(n + 4) {
+    display: none;
+  }
+}
+
+/* The deck shows its thickness: a few card edges under the top card. */
+.pile:first-child > :first-child {
+  box-shadow:
+    2px 2px 0 -1px var(--paper),
+    2px 2px 0 0 var(--edge-strong),
+    4px 4px 0 -1px var(--paper),
+    4px 4px 0 0 var(--edge-strong),
+    6px 6px 0 -1px var(--paper),
+    6px 6px 0 0 var(--edge-strong),
+    var(--shadow-2);
+}
+
+.coachLink {
+  border: 0;
+  background: none;
+  padding: 2px 8px;
+  color: #93640f;
+  font-family: var(--font-label);
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+}
+
+html[lang='zh-Hant'] .coachLink {
+  font-family: var(--font-zh);
+}
+
+.coachLink + .coachLink {
+  border-left: 1px solid color-mix(in srgb, var(--earth) 45%, transparent);
+}
+
+.coachLink:hover {
+  color: #5c4414;
+  text-decoration: underline;
+}
+
+/* In the decision card, the actions beside the main one sit in warm stone. */
+.decisionBody button[data-variant='secondary']:not(:disabled) {
+  background: var(--cream);
+  box-shadow: none;
+}
+
+.decisionBody button[data-variant='secondary']:hover:not(:disabled) {
+  background: #e3dccd;
 }

@@ -188,7 +188,6 @@ export function Game({ controller: c, seed, onNewGame, onRematch }: Props) {
         <div className={styles.mainGrid}>
         {/* The table: the board, and the hand in its tray in front of it. */}
         <div className={styles.table}>
-          <BoardOrnament />
           {held && (
             <p className={styles.heldBadge} role="status">
               {t('game.paused')}
@@ -239,7 +238,6 @@ export function Game({ controller: c, seed, onNewGame, onRematch }: Props) {
             })}
           </div>
           <div className={styles.lower}>
-            <Coach s={v.latest} active={actNow} />
             <DecisionPanel
               c={c}
               v={v}
@@ -249,6 +247,7 @@ export function Game({ controller: c, seed, onNewGame, onRematch }: Props) {
               setSelected={setSelected}
               onShowResults={over && !overOpen ? () => setOverOpen(true) : undefined}
               extra={<EmoteButton disabled={v.viewer === null} onSend={(e) => v.viewer !== null && cardFx.sendEmote(v.viewer, e)} />}
+              footer={<Coach s={v.latest} active={actNow} />}
             />
             <LogPanel s={s} items={v.log} />
           </div>
@@ -277,20 +276,6 @@ function PauseIcon({ held }: { held: boolean }) {
   return (
     <svg viewBox="0 0 16 16" width={14} height={14} aria-hidden="true">
       {held ? <path d="M4 2 L14 8 L4 14 Z" fill="currentColor" /> : <path d="M3 2 H7 V14 H3 Z M9 2 H13 V14 H9 Z" fill="currentColor" />}
-    </svg>
-  );
-}
-
-/** A constructivist corner beside the board: a red quarter disc, yellow bars and a thin compass line. */
-function BoardOrnament() {
-  return (
-    <svg className={styles.ornament} viewBox="0 0 120 120" aria-hidden="true">
-      <path d="M120 0 H64 A56 56 0 0 0 120 56 Z" fill="var(--fire)" />
-      <rect x={14} y={0} width={40} height={8} fill="var(--earth)" />
-      <rect x={112} y={66} width={8} height={40} fill="var(--earth)" />
-      <circle cx={92} cy={28} r={44} fill="none" stroke="var(--ink)" strokeWidth={1.5} />
-      <path d="M40 80 L104 16 M96 16 H104 V24" fill="none" stroke="var(--ink)" strokeWidth={1.5} />
-      <path d="M22 98 H38 M30 90 V106" stroke="var(--ink)" strokeWidth={1.5} />
     </svg>
   );
 }

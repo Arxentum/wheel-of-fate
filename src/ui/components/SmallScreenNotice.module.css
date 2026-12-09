@@ -13,8 +13,8 @@
   display: grid;
   justify-items: start;
   gap: 12px;
-  border: var(--line-bold) solid var(--ink);
-  box-shadow: 8px 8px 0 var(--ink);
+  border: var(--line) solid var(--edge-strong);
+  box-shadow: var(--shadow-3);
   background: var(--paper);
   padding: 24px;
 }

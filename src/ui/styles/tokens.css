@@ -1,18 +1,35 @@
-/* Design tokens: constructivist palette, three type faces (+ Noto Sans TC for Chinese), line weights. */
+/*
+ * Design tokens: a warm paper table, ivory floats and warm stone grooves told apart by
+ * colour and soft shadows (no black frames); the four element colours; three type faces
+ * (+ Noto Sans TC for Chinese).
+ */
 :root {
-  --bg: #faf6f2;
-  --ink: #111111;
-  --paper: #ffffff;
-  --cream: #f2eadf;
-  --mute: #6b655f;
+  /* The table, the ivory float of cards, panels and buttons, the warm stone of grooves. */
+  --bg: #f4f0e8;
+  --paper: #fcfbf8;
+  --cream: #eae4d8;
+  --ink: #221e1b;
+  --mute: #6b645c;
+  /* Hairlines: a quiet one between things, a firmer one round controls. */
+  --edge: #e3dccf;
+  --edge-strong: #d3c9b8;
 
   --fire: #d14135;
   --earth: #eaa936;
   --air: #3b672b;
   --water: #1d4c7c;
+  /* The main action. */
+  --primary: #c8473a;
 
-  --line: 2px;
-  --line-bold: 4px;
+  --line: 1px;
+  --line-bold: 1.5px;
+  --radius: 10px;
+  --radius-l: 16px;
+
+  /* Soft, warm shadows: resting, lifted, floating. */
+  --shadow-1: 0 1px 2px rgb(70 50 30 / 8%);
+  --shadow-2: 0 1px 2px rgb(70 50 30 / 6%), 0 6px 16px -6px rgb(70 50 30 / 18%);
+  --shadow-3: 0 2px 6px rgb(70 50 30 / 8%), 0 22px 48px -14px rgb(70 50 30 / 32%);
 
   --font-zh: 'Noto Sans TC Variable', 'Noto Sans TC', sans-serif;
   --font-title: 'Anton', var(--font-zh);

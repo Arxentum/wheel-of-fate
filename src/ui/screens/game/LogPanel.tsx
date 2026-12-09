@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import type { GameEvent, GameState, PlayerId } from '../../../engine';
 import { ELEMENT_COLOR } from '../../art/colors';
 import type { LogItem } from '../../game/controller';
@@ -9,6 +9,8 @@ import styles from './Game.module.css';
 const MAX_ITEMS = 400;
 const FILTER_KEY = 'wof.logKey';
 const OPEN_KEY = 'wof.logOpen';
+/** Lines standing in the folded log. */
+const LATEST = 4;
 
 /** Events worth seeing when only the key events are shown. */
 function isKey(e: GameEvent): boolean {
@@ -64,19 +66,13 @@ function saveFlag(key: string, on: boolean): void {
 }
 
 /**
- * The game log: one heading per turn, one line per event, newest at the bottom. Folded (the
- * default) it shows the latest lines only; opened it shows the whole game.
+ * The game log, newest first: the latest lines stand under the decision panel (the actor's
+ * colour on the left of each); "All" opens the whole game, one block per turn.
  */
 export function LogPanel({ s, items }: { s: GameState; items: LogItem[] }) {
   const { t } = useLang();
-  const end = useRef<HTMLDivElement>(null);
-  const stick = useRef(true);
   const [keyOnly, setKeyOnly] = useState(() => loadFlag(FILTER_KEY));
   const [open, setOpen] = useState(() => loadFlag(OPEN_KEY));
-
-  useEffect(() => {
-    if (stick.current) end.current?.scrollIntoView({ block: 'end' });
-  }, [items.length, keyOnly, open]);
 
   const toggle = () =>
     setKeyOnly((v) => {
@@ -86,59 +82,63 @@ export function LogPanel({ s, items }: { s: GameState; items: LogItem[] }) {
   const fold = () =>
     setOpen((v) => {
       saveFlag(OPEN_KEY, !v);
-      stick.current = true;
       return !v;
     });
 
   const shown = items.slice(-MAX_ITEMS);
-  // The latest line (what just happened), shown beside the title while the log is folded.
-  let latest: { text: string; who?: PlayerId } | null = null;
-  for (let i = shown.length - 1; i >= 0 && !latest; i--) {
-    const e = shown[i]!.event;
-    if (e.t === 'turnStart') continue;
-    const text = describeEvent(t, s, e);
-    if (text) latest = { text, who: who(e) };
-  }
-  const rows = shown.map(({ id, event }) => {
-    if (event.t === 'turnStart') {
-      const el = s.players[event.p]!.element;
-      return (
-        <div key={id} className={styles.logHead}>
-          <i style={{ background: ELEMENT_COLOR[el] }} />
-          {t('log.turnHeading', { round: event.round, player: playerName(t, s, event.p) })}
-        </div>
-      );
-    }
-    if (keyOnly && !isKey(event)) return null;
-    const line = describeEvent(t, s, event);
-    if (!line) return null;
+  const line = ({ id, event }: LogItem) => {
+    if (event.t === 'turnStart') return null;
+    if (open && keyOnly && !isKey(event)) return null;
+    const text = describeEvent(t, s, event);
+    if (!text) return null;
     const important = event.t === 'play' || event.t === 'trapTrigger' || event.t === 'finalRound' || event.t === 'gameOver';
     const p = who(event);
-    const mood = tone(event);
     return (
       <p
         key={id}
         className={important ? `${styles.logLine} ${styles.logStrong}` : styles.logLine}
         style={p !== undefined ? { ['--who' as string]: ELEMENT_COLOR[s.players[p]!.element] } : undefined}
-        data-tone={mood}
+        data-tone={tone(event)}
       >
-        {line}
+        {text}
       </p>
     );
-  });
+  };
+
+  let body: React.ReactNode;
+  if (!open) {
+    // The latest lines (CSS shows fewer on short screens).
+    const latest: React.ReactNode[] = [];
+    for (let i = shown.length - 1; i >= 0 && latest.length < LATEST; i--) {
+      const row = line(shown[i]!);
+      if (row) latest.push(row);
+    }
+    body = latest;
+  } else {
+    // Every turn, newest first, each under its heading.
+    const turns: { head: LogItem | null; rows: LogItem[] }[] = [{ head: null, rows: [] }];
+    for (const item of shown) {
+      if (item.event.t === 'turnStart') turns.push({ head: item, rows: [] });
+      else turns.at(-1)!.rows.push(item);
+    }
+    body = turns
+      .reverse()
+      .map(({ head, rows }, k) => (
+        <div key={head?.id ?? `start-${k}`}>
+          {head && head.event.t === 'turnStart' && (
+            <div className={styles.logHead}>
+              <i style={{ background: ELEMENT_COLOR[s.players[head.event.p]!.element] }} />
+              {t('log.turnHeading', { round: head.event.round, player: playerName(t, s, head.event.p) })}
+            </div>
+          )}
+          {[...rows].reverse().map(line)}
+        </div>
+      ));
+  }
+
   return (
-    <section className={open ? `${styles.log} ${styles.logOpen}` : `${styles.log} ${styles.logFolded}`} aria-label={t('game.log')}>
-      <header className={styles.logTop}>
-        <h2 className={styles.panelTitle}>{t('game.log')}</h2>
-        {!open && (
-          <p
-            className={styles.logLatest}
-            style={latest?.who !== undefined ? { ['--who' as string]: ELEMENT_COLOR[s.players[latest.who]!.element] } : undefined}
-            aria-live="polite"
-          >
-            {latest?.text}
-          </p>
-        )}
+    <section className={open ? `${styles.log} ${styles.logOpen}` : styles.log} aria-label={t('game.log')}>
+      <span className={styles.logTools}>
         {open && (
           <button type="button" className={keyOnly ? `${styles.logFilter} ${styles.logFilterOn}` : styles.logFilter} aria-pressed={keyOnly} onClick={toggle}>
             {t('game.logKey')}
@@ -147,20 +147,10 @@ export function LogPanel({ s, items }: { s: GameState; items: LogItem[] }) {
         <button type="button" className={styles.logFilter} aria-expanded={open} onClick={fold}>
           {open ? t('game.logLess') : t('game.logMore')}
         </button>
-      </header>
-      {open && (
-        <div
-          className={styles.logList}
-          onScroll={(e) => {
-            const el = e.currentTarget;
-            stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 24;
-          }}
-          aria-live="polite"
-        >
-          {rows}
-          <div ref={end} />
-        </div>
-      )}
+      </span>
+      <div className={styles.logList} aria-live="polite">
+        {body}
+      </div>
     </section>
   );
 }

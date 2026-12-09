@@ -66,7 +66,7 @@ export function RaceTrack({ s, pieces, active }: Props) {
     <div ref={box} className={styles.race}>
       <svg viewBox={`0 0 ${w} ${H}`} width={w} height={H} role="img" aria-label={t('race.label', { list })}>
         {/* Start box */}
-        <rect x={X0 - START_W} y={STRIP_Y} width={START_W} height={STRIP_H} fill="var(--paper)" stroke="var(--ink)" strokeWidth={2.5} />
+        <rect x={X0 - START_W} y={STRIP_Y} width={START_W} height={STRIP_H} fill="var(--paper)" stroke="var(--edge-strong)" strokeWidth={1.5} rx={3} />
         <text x={X0 - START_W} y={LABEL_Y} textAnchor="start" className={styles.raceLabel}>
           {t('board.start')}
         </text>
@@ -80,18 +80,18 @@ export function RaceTrack({ s, pieces, active }: Props) {
             width={cw}
             height={STRIP_H}
             fill={ELEMENT_COLOR[cellElement(i + 1)]}
-            stroke="var(--bg)"
+            stroke="var(--paper)"
             strokeWidth={cw > 10 ? 1.5 : 1}
           />
         ))}
-        <rect x={X0} y={STRIP_Y} width={x1 - X0} height={STRIP_H} fill="none" stroke="var(--ink)" strokeWidth={2.5} />
+        <rect x={X0} y={STRIP_Y} width={x1 - X0} height={STRIP_H} fill="none" stroke="rgb(110 86 56 / 35%)" strokeWidth={1} />
 
         {/* Where each new lap begins */}
         {Array.from({ length: laps - 1 }, (_, i) => {
           const x = X0 + (i + 1) * 12 * cw;
           return (
             <g key={i}>
-              <line x1={x} x2={x} y1={STRIP_Y - 8} y2={STRIP_Y + STRIP_H + 4} stroke="var(--ink)" strokeWidth={3.5} />
+              <line x1={x} x2={x} y1={STRIP_Y - 8} y2={STRIP_Y + STRIP_H + 4} stroke="#3a322b" strokeWidth={2} />
               <text x={x} y={LABEL_Y} textAnchor="middle" className={styles.raceLabel}>
                 {t('over.lapLine', { n: i + 2 })}
               </text>
@@ -103,7 +103,7 @@ export function RaceTrack({ s, pieces, active }: Props) {
         {Array.from({ length: 12 }, (_, i) => (
           <rect key={i} x={x1 + (i % 2) * 5} y={STRIP_Y - 8 + Math.floor(i / 2) * 5} width={5} height={5} fill={(i + Math.floor(i / 2)) % 2 ? 'var(--paper)' : 'var(--ink)'} />
         ))}
-        <rect x={x1} y={STRIP_Y - 8} width={10} height={30} fill="none" stroke="var(--ink)" strokeWidth={1.5} />
+        <rect x={x1} y={STRIP_Y - 8} width={10} height={30} fill="none" stroke="#3a322b" strokeWidth={1} />
         <text x={x1 + 10} y={LABEL_Y} textAnchor="end" className={s.finalRound && !s.result ? `${styles.raceLabel} ${styles.raceFinal}` : styles.raceLabel}>
           {t('over.finish')}
         </text>
@@ -116,7 +116,7 @@ export function RaceTrack({ s, pieces, active }: Props) {
           return (
             <g key={m.id} className={styles.racePiece} style={{ transform: `translateX(${x}px)` }}>
               <title>{`${playerName(t, s, m.id)} · ${progress[m.id]} / ${finish}`}</title>
-              <line x1={0} y1={PIECE_Y + PIECE_R} x2={pin - x} y2={STRIP_Y - 1} stroke="var(--ink)" strokeWidth={1.5} />
+              <line x1={0} y1={PIECE_Y + PIECE_R} x2={pin - x} y2={STRIP_Y - 1} stroke="rgb(58 50 43 / 55%)" strokeWidth={1.2} />
               <PieceToken element={p.element} x={0} y={PIECE_Y} r={PIECE_R} active={m.id === active} />
             </g>
           );

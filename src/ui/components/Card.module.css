@@ -5,16 +5,17 @@
   display: grid;
   grid-template-rows: calc(var(--w) * 0.31) calc(var(--w) * 1.29) calc(var(--w) * 0.15) calc(var(--w) * 0.31);
   background: var(--paper);
-  border: 3px solid var(--ink);
+  border: 1.5px solid var(--ink);
   border-radius: 10px;
   overflow: hidden;
   transition: transform 360ms var(--ease);
-  box-shadow: 6px 6px 0 var(--ink);
+  box-shadow: var(--shadow-2);
 }
 
 .turned {
   transform: rotate(180deg);
-  box-shadow: -6px -6px 0 var(--ink);
+  /* The shadow turns with the card: cast it upwards so it still falls below. */
+  box-shadow: 0 -1px 2px rgb(70 50 30 / 6%), 0 -6px 16px -6px rgb(70 50 30 / 18%);
 }
 
 .band {
@@ -25,7 +26,7 @@
 }
 
 .top {
-  border-bottom: 3px solid var(--ink);
+  border-bottom: 1.5px solid var(--ink);
 }
 
 .top .bandInner {
@@ -33,7 +34,7 @@
 }
 
 .bottom {
-  border-top: 3px solid var(--ink);
+  border-top: 1.5px solid var(--ink);
 }
 
 .bandInner {
@@ -116,7 +117,7 @@ html[lang='zh-Hant'] .faceName {
   left: 50%;
   transform: translateX(-50%);
   background: var(--paper);
-  border: 2px solid var(--ink);
+  border: 1.5px solid var(--ink);
   padding: 0 6px;
   font-family: var(--font-label);
   font-weight: 700;
@@ -133,7 +134,7 @@ html[lang='zh-Hant'] .faceName {
 }
 
 .plate {
-  border-top: 3px solid var(--ink);
+  border-top: 1.5px solid var(--ink);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -170,7 +171,7 @@ html[lang='zh-Hant'] .name {
   --w: var(--mini-w, 104px);
   width: var(--w);
   padding: 0;
-  border: 3px solid var(--ink);
+  border: 1.5px solid var(--ink);
   border-radius: 8px;
   overflow: hidden;
   background: var(--paper);
@@ -183,7 +184,7 @@ html[lang='zh-Hant'] .name {
     transform var(--fast) var(--ease),
     box-shadow var(--fast) var(--ease),
     opacity var(--fast) var(--ease);
-  box-shadow: 3px 3px 0 var(--ink);
+  box-shadow: var(--shadow-2);
 }
 
 button.mini {
@@ -192,13 +193,13 @@ button.mini {
 
 button.mini:hover {
   transform: translateY(-6px);
-  box-shadow: 3px 9px 0 var(--ink);
+  box-shadow: var(--shadow-3);
 }
 
 .selected,
 button.selected:hover {
   transform: translateY(-12px);
-  box-shadow: 3px 15px 0 var(--ink);
+  box-shadow: var(--shadow-3);
   outline: 4px solid var(--earth);
   outline-offset: 2px;
 }
@@ -232,7 +233,7 @@ button.selected:hover {
 }
 
 .miniPlate {
-  border-top: 3px solid var(--ink);
+  border-top: 1.5px solid var(--ink);
   padding: 3px 2px 4px;
   display: flex;
   flex-direction: column;
@@ -263,13 +264,13 @@ html[lang='zh-Hant'] .miniPlate span {
   position: relative;
   width: var(--w);
   aspect-ratio: 390 / 503;
-  border: 3px solid var(--ink);
+  border: 1.5px solid var(--ink);
   border-radius: 8px;
   background: var(--paper);
   display: grid;
   place-items: center;
   overflow: hidden;
-  box-shadow: 3px 3px 0 var(--ink);
+  box-shadow: var(--shadow-1);
 }
 
 .back img {

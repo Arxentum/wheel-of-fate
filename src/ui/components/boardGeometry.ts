@@ -26,7 +26,9 @@ export const BOARD = {
   pieceSpread: 7,
   trapR: 256,
   trapSize: 21,
-  startR: 500,
+  /** The ivory rim round the signs, and the start arrow outside it. */
+  rim: 486,
+  startR: 506,
   /** Height of the board's side under its near edge, and how far its shadow falls. */
   wall: 40,
 } as const;

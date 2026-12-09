@@ -663,5 +663,6 @@
   "race.label": "到終點的進度：{list}",
   "race.item": "{player} {n} 格",
   "game.logMore": "展開",
-  "game.logLess": "收起"
+  "game.logLess": "收起",
+  "tip.sep": "："
 }

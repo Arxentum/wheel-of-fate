@@ -23,7 +23,7 @@ interface ButtonProps {
 
 const KEY_LABEL: Record<string, string> = { space: 'Space', up: '↑', down: '↓' };
 
-/** A thick-bordered button; a disabled one says why under it. */
+/** A button on paper; a disabled one says why under it. */
 export function Button({
   children,
   onClick,
@@ -49,6 +49,7 @@ export function Button({
       title={title ?? (disabled ? reason : undefined)}
       autoFocus={autoFocus}
       data-key={shortcut}
+      data-variant={variant}
       aria-pressed={pressed}
       aria-label={label}
     >

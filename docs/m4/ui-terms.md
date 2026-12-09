@@ -92,7 +92,7 @@
 | `setup.start` | Start game | 開始遊戲 |
 | `setup.orderHint` | The first player moves on by one seat every round. | 每一輪的先手會輪到下一位。 |
 
-### 游戏画面（115）
+### 游戏画面（116）
 
 | 键 | EN | 繁中 |
 |---|---|---|
@@ -211,6 +211,7 @@
 | `race.item` | {player} {n\|space\|spaces} | {player} {n} 格 |
 | `game.logMore` | Show all | 展開 |
 | `game.logLess` | Fold | 收起 |
+| `tip.sep` | :  | ： |
 
 ### 状态（16）
 
