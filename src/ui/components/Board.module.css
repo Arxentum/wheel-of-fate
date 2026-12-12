@@ -6,9 +6,9 @@
 }
 
 .signName {
-  font-family: var(--font-label);
+  font-family: var(--font-print);
   font-weight: 700;
-  font-size: 18px;
+  font-size: 17px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   pointer-events: none;
@@ -28,10 +28,15 @@
   cursor: pointer;
 }
 
+.selectable:hover path:first-child,
+.selectable:focus-visible path:first-child {
+  fill: #f7e6c4;
+}
+
 .pickOutline {
   fill: none;
   stroke: var(--ink);
-  stroke-width: 6;
+  stroke-width: 3;
   stroke-dasharray: 14 9;
   pointer-events: none;
 }
@@ -39,15 +44,7 @@
 .selectable:hover .pickOutline,
 .selectable:focus-visible .pickOutline {
   stroke-dasharray: none;
-  stroke-width: 8;
-}
-
-.piece {
-  transition: none;
-}
-
-.glide {
-  transition: transform 130ms var(--ease);
+  stroke-width: 5;
 }
 
 .start {
@@ -55,12 +52,12 @@
 }
 
 .startLabel {
-  font-family: var(--font-label);
+  font-family: var(--font-print);
   font-weight: 700;
-  font-size: 24px;
+  font-size: 20px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  fill: #3a322b;
+  fill: #191612;
 }
 
 .board[data-lang='zh-Hant'] .startLabel {
@@ -74,34 +71,34 @@
 }
 
 .movePath {
-  fill: var(--paper);
-  opacity: 0.38;
+  color: var(--primary);
 }
 
 .moveLand {
-  fill: rgb(255 255 255 / 34%);
-  stroke: #fffdf8;
-  stroke-width: 5;
-  stroke-dasharray: 16 10;
+  fill: rgb(243 166 64 / 9%);
+  stroke: var(--primary);
+  stroke-width: 1.9;
   animation: landPulse 1.3s ease-in-out infinite;
 }
 
 .moveBoost {
-  fill: rgb(255 255 255 / 12%);
-  stroke: rgb(255 253 248 / 75%);
-  stroke-width: 4;
-  stroke-dasharray: 8 9;
+  fill: none;
+  stroke: #806850;
+  stroke-width: 1.5;
+  stroke-dasharray: 4 6;
 }
 
 .moveDanger {
   fill: none;
   stroke: var(--fire);
-  stroke-width: 9;
+  stroke-width: 6;
   stroke-dasharray: 6 8;
 }
 
 @keyframes landPulse {
-  50% {
-    fill: rgb(255 255 255 / 18%);
-  }
+  50% { fill: rgb(243 166 64 / 24%); }
+}
+
+.token {
+  filter: drop-shadow(1px 5px 3px rgb(61 42 25 / 36%));
 }

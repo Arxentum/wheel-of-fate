@@ -7,7 +7,6 @@ import type { GameController } from '../../game/controller';
 import { EMOTE_PITCH, emoteWishes, replyTo, type EmoteId, type EmoteWish } from '../../game/emotes';
 import { fxFor, type FxPlan } from '../../fx/faceFx';
 import { BOARD_SHAKE, IMPACT_MS, SHAKES, fxDuration, pieceReaction, type FxItem, type Point } from '../../fx/FxLayer';
-import { useLang } from '../../hooks/useLang';
 import { emoteStore } from '../../fx/emoteStore';
 
 export interface Bubble {
@@ -32,9 +31,6 @@ export function useFx(c: GameController, stage: RefObject<HTMLElement | null>) {
   const [items, setItems] = useState<FxItem[]>([]);
   const [bubbles, setBubbles] = useState<Bubble[]>([]);
   const sayRef = useRef<(p: PlayerId, emote: EmoteId) => void>(() => {});
-  const { t } = useLang();
-  const tRef = useRef(t);
-  tRef.current = t;
 
   useEffect(() => {
     let seq = 0;
@@ -61,8 +57,7 @@ export function useFx(c: GameController, stage: RefObject<HTMLElement | null>) {
       const to: Point[] = plan.sign !== undefined ? [trapSpot(plan.sign)] : plan.targets.map((t) => spots.get(t) ?? from);
       const hit = plan.sign !== undefined ? [] : plan.targets.map((t) => v.shown.players[t]!.element);
       const id = ++seq;
-      const label = plan.face ? `${tRef.current(`face.${plan.face}.name`)}${tRef.current('fx.bang')}` : undefined;
-      setItems((cur) => [...cur, { id, plan, from, to, hit, speed, ...(label ? { label } : {}) }]);
+      setItems((cur) => [...cur, { id, plan, from, to, hit, speed }]);
       later(() => setItems((cur) => cur.filter((x) => x.id !== id)), fxDuration(speed) + 250);
       const impact = IMPACT_MS[plan.fx] / speed;
       const el = v.shown.players[plan.targets[0] ?? plan.actor]!.element;
@@ -112,7 +107,19 @@ export function useFx(c: GameController, stage: RefObject<HTMLElement | null>) {
       const e = item.event;
       const s = c.getView().shown;
       const plan = e.t === 'play' ? fxFor(e, s) : null;
-      if (plan) launch(plan);
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (plan && !reduce) launch(plan);
+      else if (plan) sound().play([{ name: plan.sound, pan: panFor(s.players[plan.actor]!.element) }]);
+      if (e.t === 'flip' && !reduce) {
+        const el = s.players[e.p]!.element;
+        const portrait = stage.current?.closest('main')?.querySelector(`[data-player="${el}"] svg[data-side]`);
+        portrait?.animate([
+          { transform: 'perspective(300px) rotateY(0)' },
+          { transform: 'perspective(300px) translateY(-5px) rotateY(85deg)', offset: .42 },
+          { transform: 'perspective(300px) translateY(-5px) rotateY(-85deg)', offset: .43 },
+          { transform: 'perspective(300px) rotateY(0)' },
+        ], { duration: 450 / c.getView().speed, easing: 'ease-in-out' });
+      }
       for (const w of emoteWishes(e, s, plan)) consider(w);
     });
 

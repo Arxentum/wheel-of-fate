@@ -1,3 +1,4 @@
+import { WheelMark } from '../../components/WheelMark';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { cardDef, isSuit, type Action, type CardUid } from '../../../engine';
 import { Button, Segmented } from '../../components/controls';
@@ -106,6 +107,7 @@ export function Game({ controller: c, seed, onNewGame, onRematch }: Props) {
   const over = v.latest.result && !v.busy;
   const round = s.round;
   // Whose turn the playback has reached (the panels' numbers follow a little later).
+  const eventKind = v.busy ? v.log.at(-1)?.event.t : undefined;
   const turnNow = s.result ? null : (turnOnScreen(v.log.map((i) => i.event))?.p ?? s.turn.player);
   useGameSound(c);
   const fx = useTableFx(c);
@@ -117,144 +119,148 @@ export function Game({ controller: c, seed, onNewGame, onRematch }: Props) {
   useShortcuts();
 
   return (
-    <div className={styles.game}>
-      <header className={styles.topbar}>
-        <div className={styles.brand}>
-          <span className={styles.brandDots} aria-hidden="true">
-            <i style={{ background: 'var(--fire)' }} />
-            <i style={{ background: 'var(--earth)' }} />
-            <i style={{ background: 'var(--water)' }} />
-          </span>
-          <span className={styles.brandName}>{t('app.title')}</span>
-        </div>
-        <div className={styles.roundInfo}>
-          <span className={styles.round}>{t('game.round', { n: round })}</span>
-          <span className={styles.lapsGoal}>{t('game.goal', { laps: s.config.laps })}</span>
-          {s.finalRound && !s.result && <span className={styles.finalBadge}>{t('game.finalRound')}</span>}
-        </div>
-        <div className={styles.controls}>
-          <span className={styles.controlLabel}>{t('game.speed')}</span>
-          <Segmented<Speed>
-            size="sm"
-            label={t('game.speed')}
-            value={v.speed}
-            onChange={(sp) => {
-              c.setSpeed(sp);
-              saveSpeed(sp);
-            }}
-            options={[1, 2, 4].map((n) => ({ value: n as Speed, label: `${n}×` }))}
-          />
-          <Button
-            size="sm"
-            variant="ghost"
-            onClick={() => setHeld((h) => !h)}
-            pressed={held}
-            label={held ? t('game.resume') : t('game.pause')}
-            title={held ? t('game.resume') : t('game.pause')}
-            shortcut="p"
-          >
-            <PauseIcon held={held} />
-          </Button>
-          <Button
-            size="sm"
-            variant="ghost"
-            onClick={() => {
-              setHeld(false);
-              c.skip();
-            }}
-            disabled={!v.busy || v.handoffTo !== null}
-            title={t('game.skipTitle')}
-          >
-            {t('game.skip')}
-          </Button>
-          <SoundButton />
-          <Button size="sm" onClick={() => openRules(true)} title={t('game.rulesTitle')}>
-            {t('game.rules')}
-          </Button>
-          <LangSwitch compact />
-          {confirmLeave ? (
-            <Button size="sm" variant="danger" onClick={onNewGame}>
-              {t('game.confirmLeave')}
-            </Button>
-          ) : (
-            <Button size="sm" onClick={() => (over ? onNewGame() : setConfirmLeave(true))}>
-              {t('game.newGame')}
-            </Button>
-          )}
-        </div>
-      </header>
-
+    <div className={styles.game} data-paused={held || rulesOpen} style={{ ['--speed' as string]: v.speed }}>
       <main className={styles.main}>
         <div className={styles.mainGrid}>
-        {/* The table: the board, and the hand in its tray in front of it. */}
-        <div className={styles.table}>
-          {held && (
-            <p className={styles.heldBadge} role="status">
-              {t('game.paused')}
-            </p>
-          )}
-          {fx.banner && <TurnBanner s={v.latest} banner={fx.banner} />}
-          <BoardStage
-            s={s}
-            activePlayer={turnNow}
-            fx={cardFx.items}
-            movePreview={d?.kind === 'move' ? movePreviewFor(v.latest, d.player) : null}
-            bubbles={cardFx.bubbles}
-            stageRef={stageRef}
-            pieces={v.pieces}
-            spotlight={v.spotlight}
-            dice={v.dice}
-            selectable={signChoices}
-            onSelectSign={signChoices.length ? (sign) => act({ type: 'useSkill', choice: { sign } }) : undefined}
-          />
-          <Hand
-            s={s}
-            viewer={v.viewer}
-            clickable={(uid) => (discardMode ? true : playable.has(uid))}
-            dimmed={(uid) => !!playMode && !playable.has(uid)}
-            selected={selected}
-            onCard={onCard}
-            hint={handHint}
-          />
-        </div>
-        {/* Beside the table: the race, the players' seats, the decision and the log. */}
-        <div className={styles.rail}>
-          <RaceTrack s={s} pieces={v.pieces} active={turnNow} />
-          <div className={styles.players} data-count={s.players.length}>
-            {s.order.map((id) => {
-              const target = targetOfPlayer(id);
-              return (
-                <PlayerPanel
-                  key={id}
-                  s={s}
-                  id={id}
-                  active={turnNow === id}
-                  targetable={!!target}
-                  onTarget={target ? () => act(target) : undefined}
-                  onViewCharacter={() => setUi({ kind: 'view', id: s.players[id]!.major, turned: s.players[id]!.orientation === 'reversed', owner: id })}
-                  floaters={fx.floaters.filter((f) => f.p === id)}
-                />
-              );
-            })}
-          </div>
-          <div className={styles.lower}>
-            <DecisionPanel
-              c={c}
-              v={v}
-              ui={ui}
-              setUi={setUi}
-              selected={selected}
-              setSelected={setSelected}
-              onShowResults={over && !overOpen ? () => setOverOpen(true) : undefined}
-              extra={<EmoteButton disabled={v.viewer === null} onSend={(e) => v.viewer !== null && cardFx.sendEmote(v.viewer, e)} />}
-              footer={<Coach s={v.latest} active={actNow} />}
+          {/* The full-height table shares coordinates with effects and emotes. */}
+          <div className={styles.table}>
+            <button type="button" className={styles.rules} onClick={() => openRules(true)} title={t('game.rulesTitle')}>
+              {t('game.rules')}
+              <svg width="26" height="26" viewBox="0 0 28 28" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
+                <circle cx="14" cy="14" r="13" />
+                <path d="M14 11 7 9V17L14 19 21 17V9L14 11V19" />
+              </svg>
+            </button>
+            {held && (
+              <p className={styles.heldBadge} role="status">
+                {t('game.paused')}
+              </p>
+            )}
+            {fx.banner && <TurnBanner s={v.latest} banner={fx.banner} />}
+            <BoardStage
+              s={s}
+              activePlayer={turnNow}
+              fx={cardFx.items}
+              movePreview={d?.kind === 'move' ? movePreviewFor(v.latest, d.player) : null}
+              bubbles={cardFx.bubbles}
+              stageRef={stageRef}
+              pieces={v.pieces}
+              spotlight={eventKind === 'play' && v.moving === null ? v.spotlight : null}
+              dice={eventKind === 'roll' || eventKind === 'effectRoll' ? v.dice : null}
+              selectable={signChoices}
+              onSelectSign={signChoices.length ? (sign) => act({ type: 'useSkill', choice: { sign } }) : undefined}
             />
-            <LogPanel s={s} items={v.log} />
+            <Hand
+              s={s}
+              viewer={v.viewer}
+              clickable={(uid) => (discardMode ? true : playable.has(uid))}
+              dimmed={(uid) => !!playMode && !playable.has(uid)}
+              selected={selected}
+              onCard={onCard}
+              hint={handHint}
+            />
           </div>
-        </div>
+          {/* Beside the table: the race, the players' seats, the decision and the log. */}
+          <div className={styles.rail}>
+            <header>
+              <div className={styles.brand}>
+                <h1>{t('app.title')}</h1>
+                <WheelMark className={styles.mark} />
+              </div>
+              <div className={styles.roundInfo}>
+                <span>{t('game.round', { n: String(round).padStart(2, '0') })}</span>
+                {s.finalRound && !s.result && <span className={styles.finalBadge}>{t('game.finalRound')}</span>}
+                <span className={styles.lapsGoal}>{t('game.goal', { laps: s.config.laps })}</span>
+              </div>
+            </header>
+            <RaceTrack s={s} pieces={v.pieces} active={turnNow} />
+            <div className={styles.players} data-count={s.players.length}>
+              {s.order.map((id) => {
+                const target = targetOfPlayer(id);
+                return (
+                  <PlayerPanel
+                    key={id}
+                    s={s}
+                    id={id}
+                    active={turnNow === id}
+                    targetable={!!target}
+                    onTarget={target ? () => act(target) : undefined}
+                    onViewCharacter={() => setUi({ kind: 'view', id: s.players[id]!.major, turned: s.players[id]!.orientation === 'reversed', owner: id })}
+                    floaters={fx.floaters.filter((f) => f.p === id)}
+                  />
+                );
+              })}
+            </div>
+            <div className={styles.lower}>
+              <DecisionPanel
+                c={c}
+                v={v}
+                ui={ui}
+                setUi={setUi}
+                selected={selected}
+                setSelected={setSelected}
+                onShowResults={over && !overOpen ? () => setOverOpen(true) : undefined}
+                extra={<EmoteButton disabled={v.viewer === null} onSend={(e) => v.viewer !== null && cardFx.sendEmote(v.viewer, e)} />}
+                footer={<Coach s={v.latest} active={actNow} />}
+              />
+              <LogPanel s={s} items={v.log} />
+            </div>
+            <footer className={styles.controls}>
+              <span className={styles.controlLabel}>{t('game.speed')}</span>
+              <Segmented<Speed>
+                size="sm"
+                label={t('game.speed')}
+                value={v.speed}
+                onChange={(sp) => {
+                  c.setSpeed(sp);
+                  saveSpeed(sp);
+                }}
+                options={[1, 2, 4].map((n) => ({ value: n as Speed, label: `${n}×` }))}
+              />
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => setHeld((h) => !h)}
+                pressed={held}
+                label={held ? t('game.resume') : t('game.pause')}
+                title={held ? t('game.resume') : t('game.pause')}
+                shortcut="p"
+              >
+                <PauseIcon held={held} />
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => {
+                  setHeld(false);
+                  c.skip();
+                }}
+                disabled={!v.busy || v.handoffTo !== null}
+                label={t('game.skip')}
+                title={t('game.skipTitle')}
+              >
+                <svg width="18" height="16" viewBox="0 0 18 16" aria-hidden="true">
+                  <path d="M1 2 9 8 1 14Z M9 2 17 8 9 14Z" fill="currentColor" />
+                </svg>
+              </Button>
+              <SoundButton />
+              <LangSwitch compact />
+              {confirmLeave ? (
+                <Button size="sm" variant="danger" onClick={onNewGame}>
+                  {t('game.confirmLeave')}
+                </Button>
+              ) : (
+                <Button size="sm" title={t('game.newGame')} label={t('game.newGame')} onClick={() => (over ? onNewGame() : setConfirmLeave(true))}>
+                  <svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true">
+                    <path d="M3 8A7.5 7.5 0 1 1 3 13M3 2V8H9" stroke="currentColor" strokeWidth="2" fill="none" />
+                  </svg>
+                  <span>{t('game.newGame')}</span>
+                </Button>
+              )}
+            </footer>
+          </div>
         </div>
       </main>
-
 
       {ui.kind === 'inspect' && actNow && (
         <CardInspector s={v.latest} card={ui.card} onClose={() => setUi({ kind: 'idle' })} onPlay={act} />

@@ -31,7 +31,7 @@
 | `game.skip` | Skip ▸▸ | 跳過 ▸▸ | 〃 |
 | `handoff.title` | Pass to {player} | 請交給{player} | 热座交接画面 |
 | `handoff.ready` | I'm {player}: show my hand | 我是{player}，顯示我的手牌 | 〃 |
-| `game.log` | Log | 記錄 | 游戏画面 |
+| `game.log` | Recent actions | 近期記錄 | 游戏画面 |
 | `game.turnCard` | Turn the card over | 把卡轉過來看 | 〃 |
 | `nav.rules` | How to Play | 玩法說明 | M4：页面名称；游戏中打开规则时的提示 |
 | `nav.cards` | Cards | 卡牌圖鑑 | 〃 |
@@ -148,14 +148,14 @@
 | `game.waitingFor` | Waiting for {player}… | 等待{player}… |
 | `game.computerPlaying` | {player} is playing… | {player}正在行動… |
 | `game.playing` | Playing… | 進行中… |
-| `game.log` | Log | 記錄 |
+| `game.log` | Recent actions | 近期記錄 |
 | `game.hand` | Hand | 手牌 |
 | `game.yourHand` | Hand · {player} | 手牌 · {player} |
 | `game.handHidden` | Hand hidden | 手牌已隱藏 |
 | `game.handHiddenHint` | Hands stay hidden until the next player takes the device. | 下一位玩家接手前，手牌保持隱藏。 |
 | `game.noCards` | No cards in hand. | 沒有手牌。 |
-| `game.deck` | Deck | 牌堆 |
-| `game.discard` | Discard ({n}) | 棄牌（{n}） |
+| `game.deck` | Draw | 牌堆 |
+| `game.discard` | Discard {n} | 棄牌（{n}） |
 | `game.dice` | Fate Die | 命運骰 |
 | `game.characterOf` | {player}'s character | {player}的角色 |
 | `game.currentSide` | In play | 目前朝向 |
@@ -234,7 +234,7 @@
 | `status.trapImmune` | Trap Immune | 陷阱免疫 |
 | `status.trapImmune.desc` | Traps do not affect you until your next turn. | 直到你下回合前，陷阱對你無效。 |
 
-### 决定面板（38）
+### 决定面板（39）
 
 | 键 | EN | 繁中 |
 |---|---|---|
@@ -256,7 +256,8 @@
 | `decide.flip` | Flip {card} for the next turns? | 要翻轉{card}嗎？會影響之後的回合。 |
 | `decide.keep` | Keep {side} | 保持{side} |
 | `decide.flipTo` | Flip to {side} · {n} FP | 翻到{side} · {n} 命運點 |
-| `decide.rolled` | You rolled {value}. | 你擲出 {value}。 |
+| `decide.rolled` | You rolled a {value}. | 你擲出 {value}。 |
+| `decide.landing` | Move to {sign}. | 將抵達{sign}。 |
 | `decide.boosted` | Boost: +1. | 加速：+1。 |
 | `decide.move` | Move {n\|space\|spaces} | 前進 {n} 格 |
 | `decide.reroll` | Reroll · {n} FP | 重擲 · {n} 命運點 |
@@ -383,7 +384,7 @@
 | `log.take` | {player} adds a card to their hand. | {player}把 1 張牌加入手牌。 |
 | `log.gameOver` | Game over. Winner: {winners}. | 遊戲結束。勝者：{winners}。 |
 
-### 热座与结算（23）
+### 热座与结算（26）
 
 | 键 | EN | 繁中 |
 |---|---|---|
@@ -401,6 +402,9 @@
 | `over.board` | See the board | 查看星盤 |
 | `over.show` | Results | 結果 |
 | `handoff.leave` | Leave this game | 離開這一局 |
+| `over.standings` | Final standings | 最終排名 |
+| `over.bestRound` | Winner’s best round · {round} | 冠軍最佳表現 · 第 {round} 輪 |
+| `over.advance` | {player} gained {n\|space\|spaces}, from {from} to {to}. | {player}從第 {from} 格前進至第 {to} 格，本輪淨增 {n} 格。 |
 | `over.chart` | Progress by round | 每輪位置 |
 | `over.stats` | Game stats | 本局統計 |
 | `over.finish` | Finish | 終點 |

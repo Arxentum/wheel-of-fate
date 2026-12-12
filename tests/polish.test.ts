@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { applyActionMut, chooseBotAction, createGame, type GameEvent, type GameState } from '../src/engine';
 import { movePreviewFor } from '../src/ui/game/movePreview';
-import { gameStats } from '../src/ui/game/stats';
+import { bestWinningRound, gameStats } from '../src/ui/game/stats';
 import { tipFor, type TipId } from '../src/ui/game/tips';
 import { fanPose } from '../src/ui/game/fan';
 import { cellElement, raceMarks, spread } from '../src/ui/game/race';
@@ -143,5 +143,19 @@ describe('hand fan', () => {
     const eight = Array.from({ length: 8 }, (_, i) => fanPose(i, 8));
     expect(Math.max(...eight.map((p) => Math.abs(p.turn)))).toBeLessThanOrEqual(9);
     expect(Math.max(...eight.map((p) => p.rise))).toBeLessThanOrEqual(12);
+  });
+});
+
+describe('winning round', () => {
+  it('uses net progress and ignores faster non-winners', () => {
+    expect(bestWinningRound([[0, 4, 3, 8], [0, 7, 4, 5]], [0])).toEqual({ round: 3, p: 0, gain: 5, from: 3, to: 8 });
+  });
+
+  it('considers every tied winner and prefers the later of equal gains', () => {
+    expect(bestWinningRound([[0, 6, 8], [0, 2, 8]], [0, 1])).toEqual({ round: 2, p: 1, gain: 6, from: 2, to: 8 });
+  });
+
+  it('does not invent highlights for an empty or stationary race', () => {
+    expect(bestWinningRound([[], [0, 0]], [0, 1])).toBeNull();
   });
 });

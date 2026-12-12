@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react';
-import { gameStats } from '../../game/stats';
+import { bestWinningRound, gameStats } from '../../game/stats';
 import { ProgressChart, StatsTable } from './GameStats';
 import {
   SUIT_ELEMENT,
   cardDef,
   elementOfSign,
   isSuit,
+  roundOrder,
   signOf,
   type Action,
   type CardId,
@@ -16,6 +17,7 @@ import {
   type PlayerId,
 } from '../../../engine';
 import { ELEMENT_COLOR } from '../../art/colors';
+import { CardArt } from '../../components/CardArt';
 import { Card } from '../../components/Card';
 import { Button, Segmented } from '../../components/controls';
 import { Modal } from '../../components/Modal';
@@ -24,7 +26,7 @@ import { renderFace } from '../../game/cardText';
 import { playerName } from '../../game/logText';
 import { cardSideOption } from '../../game/options';
 import { useLang } from '../../hooks/useLang';
-import { activeStatuses, reasonText, statusDesc, targetOf, type T } from './shared';
+import { activeStatuses, characterSkill, reasonText, statusDesc, targetOf, type T } from './shared';
 import styles from './Game.module.css';
 
 /** Label of a court combo's fuel and/or target. */
@@ -147,6 +149,8 @@ export function CardViewer({ s, id, turned, owner, onClose }: { s: GameState; id
           {owner !== undefined && (
             <p className={styles.sub}>
               <Piece element={s.players[owner]!.element} size={20} /> {t('game.characterOf', { player: playerName(t, s, owner) })}
+                {' · '}{characterSkill(t, s, owner, !s.result && s.turn.player === owner).state}
+                {roundOrder(s)[0] === owner && ` · ${t('game.firstPlayer')}`}
             </p>
           )}
           {(['upright', 'reversed'] as const).map((side) => {
@@ -238,55 +242,82 @@ export function GameOver({
   const { t } = useLang();
   const r = s.result!;
   const stats = useMemo(() => gameStats(events, s.players.length), [events, s.players.length]);
+  const highlight = bestWinningRound(stats.progress, r.winners);
+  const winner = s.players[r.winners[0]!]!;
+  const winners = r.winners.map((w) => playerName(t, s, w)).join(t('list.sep'));
   let place = 1;
   return (
-    <Modal onClose={onClose} label={t('over.title')} size="wide">
-      <div className={styles.overGrid}>
-      <div className={styles.over}>
-        <h2 className={styles.overTitle}>{t('over.title')}</h2>
-        <p className={styles.overWinner}>
-          {r.winners.length === 1
-            ? t('over.winner', { player: playerName(t, s, r.winners[0]!) })
-            : t('over.winners', { players: r.winners.map((w) => playerName(t, s, w)).join(t('list.sep')) })}
-        </p>
-        <ol className={styles.ranking}>
-          {r.ranking.map((group) => {
-            const rows = group.map((id) => {
-              const p = s.players[id]!;
+    <Modal onClose={onClose} label={t('over.title')} size="wide" className={styles.results}>
+      <div className={styles.finishSheet} style={{ ['--winner' as string]: ELEMENT_COLOR[winner.element] }}>
+        <div className={styles.champions} data-count={r.winners.length}>
+          <h2 className={styles.overTitle}>{t('over.title')}</h2>
+          <div className={styles.winnerPrints}>
+            {r.winners.map((w) => {
+              const p = s.players[w]!;
               return (
-                <li key={id} className={r.winners.includes(id) ? styles.rankWin : undefined}>
-                  <span className={styles.rankPlace}>{place}</span>
-                  <Piece element={p.element} size={30} />
-                  <span className={styles.rankWho}>
-                    <span className={styles.rankName}>{playerName(t, s, id)}</span>
-                    <span className={styles.rankCard}>{t(`card.${p.major}`)}</span>
-                  </span>
-                  <span className={styles.rankStat}>{t('over.progress', { n: p.progress, finish: s.config.finish })}</span>
-                  <span className={styles.rankStat}>{t('over.fp', { n: p.fp })}</span>
-                </li>
+                <figure key={w} className={styles.winnerPrint}>
+                  <CardArt id={p.major} alt="" eager />
+                  <figcaption>{t(`card.${p.major}`)}</figcaption>
+                </figure>
               );
-            });
-            place += group.length;
-            return rows;
-          })}
-        </ol>
-        <p className={styles.sub}>{t('over.meta', { rounds: r.rounds, seed })}</p>
-        <div className={styles.buttons}>
-          <Button variant="primary" onClick={onAgain} autoFocus>
-            {t('over.again')}
-          </Button>
-          <Button onClick={onNew}>{t('over.new')}</Button>
-          <Button variant="ghost" size="sm" onClick={onClose}>
-            {t('over.board')}
-          </Button>
+            })}
+          </div>
         </div>
-      </div>
-      <div className={styles.overStats}>
-        <h3 className={styles.overHeading}>{t('over.chart')}</h3>
-        <ProgressChart s={s} stats={stats} />
-        <h3 className={styles.overHeading}>{t('over.stats')}</h3>
-        <StatsTable s={s} stats={stats} />
-      </div>
+        <div className={styles.score}>
+          <div className={styles.finishHead}>
+            <p className={styles.overWinner}>
+              {r.winners.length === 1 ? t('over.winner', { player: winners }) : t('over.winners', { players: winners })}
+            </p>
+            <p className={styles.finishMeta}>{t('over.meta', { rounds: r.rounds, seed })}</p>
+          </div>
+          <div className={styles.overGrid}>
+            <div className={styles.over}>
+              <h3 className={styles.overHeading}>{t('over.standings')}</h3>
+              <ol className={styles.ranking}>
+                {r.ranking.map((group) => {
+                  const rows = group.map((id) => {
+                    const p = s.players[id]!;
+                    return (
+                      <li key={id} className={r.winners.includes(id) ? styles.rankWin : undefined}>
+                        <span className={styles.rankPlace}>{place}</span>
+                        <Piece element={p.element} size={30} />
+                        <span className={styles.rankWho}>
+                          <span className={styles.rankName}>{playerName(t, s, id)}</span>
+                          <span className={styles.rankCard}>{t(`card.${p.major}`)}</span>
+                        </span>
+                        <span className={styles.rankStat}>{t('over.progress', { n: p.progress, finish: s.config.finish })}</span>
+                        <span className={styles.rankStat}>{t('over.fp', { n: p.fp })}</span>
+                      </li>
+                    );
+                  });
+                  place += group.length;
+                  return rows;
+                })}
+              </ol>
+              {highlight && (
+                <div className={styles.highlight}>
+                  <h3 className={styles.overHeading}>{t('over.bestRound', { round: highlight.round })}</h3>
+                  {t('over.advance', { player: playerName(t, s, highlight.p), n: highlight.gain, from: highlight.from, to: highlight.to })}
+                </div>
+              )}
+            </div>
+            <div className={styles.overStats}>
+              <h3 className={styles.overHeading}>{t('over.chart')}</h3>
+              <ProgressChart s={s} stats={stats} highlight={highlight} />
+              <h3 className={styles.overHeading}>{t('over.stats')}</h3>
+              <StatsTable s={s} stats={stats} />
+            </div>
+          </div>
+          <div className={styles.buttons}>
+            <Button variant="primary" onClick={onAgain} autoFocus>
+              {t('over.again')}
+            </Button>
+            <Button onClick={onNew}>{t('over.new')}</Button>
+            <Button variant="ghost" size="sm" onClick={onClose}>
+              {t('over.board')}
+            </Button>
+          </div>
+        </div>
       </div>
     </Modal>
   );

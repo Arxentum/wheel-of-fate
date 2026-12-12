@@ -10,34 +10,34 @@
 export const BOARD = {
   /** Half the drawing's width. */
   half: 540,
-  /** Cream disc with the compass star. */
-  disc: 290,
-  /** Coloured ring: glyph and sign name, then the track the pieces stand on. */
-  ringInner: 292,
-  ringOuter: 470,
+  /** Illustrated centre medallion. */
+  disc: 266,
+  /** Ivory zodiac ring and narrow, coloured running track. */
+  ringInner: 266,
+  ringOuter: 484,
   /** Line between the label part and the track part of each segment. */
-  trackLine: 392,
+  trackLine: 472,
   /** Centre of the label part (glyph above the name). */
-  labelR: 336,
+  labelR: 355,
   glyphSize: 38,
-  pieceR: 431,
-  pieceSize: 21,
+  pieceR: 474,
+  pieceSize: 24,
   /** Least angle (degrees) between neighbouring pieces on one sign. */
   pieceSpread: 7,
-  trapR: 256,
-  trapSize: 21,
+  trapR: 238,
+  trapSize: 17,
   /** The ivory rim round the signs, and the start arrow outside it. */
-  rim: 486,
-  startR: 506,
+  rim: 506,
+  startR: 521,
   /** Height of the board's side under its near edge, and how far its shadow falls. */
-  wall: 40,
+  wall: 26,
 } as const;
 
-/** Vertical squash of the board's plane (the cosine of its tilt, about 55°). */
-export const TILT = 0.58;
+/** Vertical squash of the board's plane (the cosine of its tilt, about 52°). */
+export const TILT = 0.62;
 
 /** The drawing's box: the full width, and the tilted board with its start mark, side and shadow. */
-export const VIEW = { x: -540, y: -332, w: 1080, h: 664 } as const;
+export const VIEW = { x: -540, y: -360, w: 1080, h: 720 } as const;
 
 export const SIGN_SPAN = 30;
 
@@ -140,13 +140,4 @@ export function pieceSpots<Id extends string | number>(pieces: readonly { id: Id
 /** Where a trap on a sign is drawn (and where a thrown trap lands). */
 export function trapSpot(sign: number): Pt {
   return onBoard(BOARD.trapR, signAngle(sign));
-}
-
-/** An eight-pointed compass star's kite point of the given length and half width, on the tilted board. */
-export function kitePath(deg: number, length: number, halfWidth: number, base: number): string {
-  const [tx, ty] = onBoard(length, deg);
-  const [lx, ly] = onBoard(halfWidth, deg - 90);
-  const [rx, ry] = onBoard(halfWidth, deg + 90);
-  const [bx, by] = onBoard(base, deg + 180);
-  return `M${tx} ${ty} L${lx} ${ly} L${bx} ${by} L${rx} ${ry} Z`;
 }

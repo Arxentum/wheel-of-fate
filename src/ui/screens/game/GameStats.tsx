@@ -1,7 +1,7 @@
 import type { GameState } from '../../../engine';
 import { ELEMENT_COLOR } from '../../art/colors';
 import { Piece } from '../../components/Piece';
-import type { GameStats } from '../../game/stats';
+import type { GameStats, RoundHighlight } from '../../game/stats';
 import { useLang } from '../../hooks/useLang';
 import styles from './Game.module.css';
 
@@ -10,7 +10,7 @@ const H = 190;
 const PAD = { l: 52, r: 12, t: 12, b: 22 };
 
 /** Each player's progress after every round: one line per player, the finish dashed. */
-export function ProgressChart({ s, stats }: { s: GameState; stats: GameStats }) {
+export function ProgressChart({ s, stats, highlight }: { s: GameState; stats: GameStats; highlight: RoundHighlight | null }) {
   const { t } = useLang();
   const finish = s.config.finish;
   const rounds = Math.max(1, (stats.progress[0]?.length ?? 1) - 1);
@@ -44,6 +44,7 @@ export function ProgressChart({ s, stats }: { s: GameState; stats: GameStats }) 
           <g key={p}>
             <polyline points={pts} fill="none" stroke="var(--ink)" strokeWidth={6} strokeLinejoin="round" strokeLinecap="round" />
             <polyline points={pts} fill="none" stroke={color} strokeWidth={3.5} strokeLinejoin="round" strokeLinecap="round" />
+            {highlight?.p === p && <circle cx={x(highlight.round)} cy={y(highlight.to)} r={7.5} fill="none" stroke="var(--ink)" strokeWidth="1.5" />}
             <circle cx={x(last)} cy={y(series[last]!)} r={5.5} fill={color} stroke="var(--ink)" strokeWidth={2} />
           </g>
         );

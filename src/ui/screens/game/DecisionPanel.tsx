@@ -11,13 +11,12 @@ import {
   type GameState,
   type PlayerId,
 } from '../../../engine';
-import { ELEMENT_COLOR } from '../../art/colors';
 import { MiniCard } from '../../components/Card';
 import { Button } from '../../components/controls';
 import { Piece } from '../../components/Piece';
 import { renderFace } from '../../game/cardText';
 import type { GameController, GameView } from '../../game/controller';
-import { playerName } from '../../game/logText';
+import { playerName, signName } from '../../game/logText';
 import { anyCardOption, simpleOption, skillOption } from '../../game/options';
 import { useLang } from '../../hooks/useLang';
 import { lastPlay, turnOnScreen } from '../../game/tableFx';
@@ -49,12 +48,14 @@ export function DecisionPanel({ c, v, ui, setUi, selected, setSelected, onShowRe
   const events = v.log.map((i) => i.event);
   const reached = s.result ? null : turnOnScreen(events);
   const turnPlayer = reached?.p ?? shown.turn.player;
-  const step = reached && reached.p !== shown.turn.player ? 'draw' : shown.turn.step;
+  const lastEvent = v.busy ? v.log.at(-1)?.event.t : undefined;
+  const step = lastEvent === 'roll' ? 'move' : lastEvent === 'flip' ? 'flip'
+    : reached && reached.p !== shown.turn.player ? 'draw' : shown.turn.step;
   const header = (
     <header className={styles.decisionHead}>
       <span className={styles.turnOf} title={t('game.turnOf', { player: playerName(t, shown, turnPlayer) })}>
-        <i style={{ background: ELEMENT_COLOR[shown.players[turnPlayer]!.element] }} />
-        {playerName(t, shown, turnPlayer)}
+        {s.result && !v.busy ? t('game.overShort') : c.canAct() ? t('banner.yourTurn')
+          : t('game.turnOf', { player: playerName(t, shown, turnPlayer) })}
       </span>
       <TurnSteps step={step} />
       {extra && <span className={styles.headExtra}>{extra}</span>}
@@ -94,13 +95,8 @@ export function DecisionPanel({ c, v, ui, setUi, selected, setSelected, onShowRe
     body = <Choose s={s} d={s.pending!} c={c} ui={ui} setUi={setUi} selected={selected} setSelected={setSelected} t={t} />;
   }
 
-  const live = c.canAct();
   return (
-    <section
-      className={live ? `${styles.decision} ${styles.decisionLive}` : styles.decision}
-      aria-label={t('game.decision')}
-      style={live ? { ['--accent' as string]: ELEMENT_COLOR[s.players[s.pending!.player]!.element] } : undefined}
-    >
+    <section className={styles.decision} aria-label={t('game.decision')}>
       {header}
       <div className={styles.decisionBody}>{body}</div>
       {footer}
@@ -218,19 +214,34 @@ function Choose(props: ChooseProps) {
       const reroll = simpleOption(s, { type: 'reroll' });
       const boost = simpleOption(s, { type: 'boost' });
       return (
-        <div className={styles.choose}>
-          <p className={styles.prompt}>
-            {t('decide.rolled', { value: roll?.value ?? 0 })}
-            {s.turn.boosted ? ` ${t('decide.boosted')}` : ''}
-          </p>
-          <div className={styles.buttons}>
+        <div className={styles.move}>
+          <div className={styles.roll}>
+            <RollIcon value={roll?.value ?? 0} />
+            <div>
+              <p className={styles.prompt}>
+                {t('decide.rolled', { value: roll?.value ?? 0 })}
+                {s.turn.boosted ? ` ${t('decide.boosted')}` : ''}
+              </p>
+              <span>{t('decide.landing', { sign: signName(t, me.progress + steps) })}</span>
+            </div>
+          </div>
+          <div className={styles.moveButtons}>
             <Button variant="primary" onClick={() => c.act({ type: 'confirmMove' })} autoFocus shortcut="space">
               {t('decide.move', { n: steps })}
+              <svg width="40" height="20" viewBox="0 0 40 20" aria-hidden="true">
+                <path d="M0 9H22V1L40 10 22 19V11H0Z" fill="currentColor" />
+              </svg>
             </Button>
             <Button disabled={!reroll.ok} reason={reasonText(t, s, reroll.reason)} onClick={() => c.act({ type: 'reroll' })} shortcut="r">
+              <svg width="19" height="19" viewBox="0 0 20 20" aria-hidden="true">
+                <path d="M17 7A7.3 7.3 0 1 0 17 13M17 2V7H11" fill="none" stroke="currentColor" strokeWidth="2.3" />
+              </svg>
               {t('decide.reroll', { n: b.rerollCost })}
             </Button>
             <Button disabled={!boost.ok} reason={reasonText(t, s, boost.reason)} onClick={() => c.act({ type: 'boost' })} shortcut="b">
+              <svg width="19" height="19" viewBox="0 0 20 20" aria-hidden="true">
+                <path d="M2 3 9 10 2 17M11 3 18 10 11 17" stroke="currentColor" strokeWidth="3" fill="none" />
+              </svg>
               {t('decide.boost', { n: b.boostCost })}
             </Button>
           </div>
@@ -273,6 +284,21 @@ function Choose(props: ChooseProps) {
         </div>
       );
   }
+}
+
+/** The fate die has three possible results. */
+function RollIcon({ value }: { value: number }) {
+  return (
+    <svg className={styles.rollIcon} viewBox="0 0 66 66" aria-hidden="true">
+      <circle cx="36" cy="29" r="28" fill="#ffbd09" />
+      <path d="M1 20 60 41 15 65Z" fill="var(--primary)" />
+      <g transform="rotate(-13 34 34)">
+        <rect x="14" y="12" width="42" height="42" rx="6" fill="var(--paper)" stroke="currentColor" strokeWidth="2" />
+        {value >= 2 && <><circle cx="24" cy="22" r="4" /><circle cx="46" cy="44" r="4" /></>}
+        {value % 2 === 1 && <circle cx="35" cy="33" r="4.5" fill="var(--primary)" />}
+      </g>
+    </svg>
+  );
 }
 
 /** A skill without choices is used at once; otherwise the panel asks for the target, sign or cards. */

@@ -13,12 +13,12 @@ export function TurnSteps({ step }: { step: Step }) {
       {STEPS.map((s, i) => (
         <li
           key={s}
-          className={i === at ? styles.stepNow : i < at ? styles.stepDone : styles.step}
+          className={i === at ? styles.stepNow : i < at ? styles.stepDone : undefined}
           aria-current={i === at ? 'step' : undefined}
           title={t(`step.${s}`)}
         >
           <span className={styles.stepNo}>{i + 1}</span>
-          <span className={styles.stepName}>{s === 'end' ? t('step.short.end') : t(`step.${s}`)}</span>
+          <span>{s === 'end' ? t('step.short.end') : t(`step.${s}`)}</span>
         </li>
       ))}
     </ol>

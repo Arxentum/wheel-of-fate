@@ -62,3 +62,12 @@ export function activeStatuses(s: GameState, id: PlayerId) {
 export function statusDesc(t: T, s: GameState, kind: StatusKind | 'trapImmune', amount?: number): string {
   return t(`status.${kind}.desc` as MessageKey, { n: amount ?? s.config.balance.cards['fool.reversed']?.back ?? 2 });
 }
+
+/** Skill availability is also shown in the full card view on touch screens. */
+export function characterSkill(t: T, s: GameState, id: PlayerId, active: boolean) {
+  const p = s.players[id]!;
+  const cooldown = p.lastSkillTurn !== null && p.lastSkillTurn >= p.turnNo - (active ? 1 : 0);
+  const used = p.major === 'world' && p.onceUsed[p.orientation];
+  const state = used ? t('game.skillUsed') : cooldown ? t('game.skillCooldown') : t('game.skillReady');
+  return { state, ready: !used && !cooldown };
+}

@@ -1,5 +1,6 @@
 import { useLang } from '../hooks/useLang';
 import { LangSwitch } from './LangSwitch';
+import { WheelMark } from './WheelMark';
 import { SoundButton } from './SoundButton';
 import styles from './SiteNav.module.css';
 
@@ -18,11 +19,7 @@ export function SiteNav({ page }: { page: Page }) {
   return (
     <header className={styles.bar}>
       <a className={styles.brand} href={PAGE_HASH.play}>
-        <span className={styles.dots} aria-hidden="true">
-          <i style={{ background: 'var(--fire)' }} />
-          <i style={{ background: 'var(--earth)' }} />
-          <i style={{ background: 'var(--water)' }} />
-        </span>
+        <WheelMark className={styles.mark} />
         <span className={styles.name}>{t('app.title')}</span>
       </a>
       <nav className={styles.nav} aria-label={t('nav.label')}>

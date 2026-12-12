@@ -70,3 +70,29 @@ export function gameStats(events: readonly GameEvent[], players: number): GameSt
   }
   return { players: stats, progress };
 }
+
+export interface RoundHighlight {
+  round: number;
+  p: PlayerId;
+  gain: number;
+  from: number;
+  to: number;
+}
+
+/** Largest net round gain by a winner, preferring the latest round on a tie. */
+export function bestWinningRound(progress: number[][], winners: readonly PlayerId[]): RoundHighlight | null {
+  let best: RoundHighlight | null = null;
+  for (const p of winners) {
+    const series = progress[p] ?? [];
+    for (let round = 1; round < series.length; round++) {
+      const from = series[round - 1]!;
+      const to = series[round]!;
+      const gain = to - from;
+      if (gain <= 0) continue;
+      if (!best || gain > best.gain || (gain === best.gain && round > best.round)) {
+        best = { round, p, gain, from, to };
+      }
+    }
+  }
+  return best;
+}

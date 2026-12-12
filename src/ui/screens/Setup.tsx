@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { ELEMENTS, MAJORS, type Element, type GameSetup, type MajorId, type Orientation, type PlayerSetup } from '../../engine';
 import { ELEMENT_COLOR } from '../art/colors';
-import { Button, NumberBox, Segmented } from '../components/controls';
+import { Button, Segmented } from '../components/controls';
 import { Piece } from '../components/Piece';
-import { PAGE_HASH, SiteNav } from '../components/SiteNav';
+import { Board } from '../components/Board';
+import { CardArt } from '../components/CardArt';
+import { SiteNav } from '../components/SiteNav';
 import { useLang } from '../hooks/useLang';
 import styles from './Setup.module.css';
 
@@ -99,46 +101,36 @@ export function Setup({ onStart }: { onStart: (choice: SetupChoice) => void }) {
       <SiteNav page="play" />
       <main className={styles.layout}>
         <section className={styles.hero}>
-          <div className={styles.dots} aria-hidden="true">
-            <i style={{ background: 'var(--fire)' }} />
-            <i style={{ background: 'var(--earth)' }} />
-            <i style={{ background: 'var(--water)' }} />
-          </div>
           <h1 className={styles.title}>{t('app.title')}</h1>
           <p className={styles.tagline}>{t('app.tagline')}</p>
-          <ul className={styles.facts}>
-            <li>{t('setup.fact.players')}</li>
-            <li>{t('setup.fact.time')}</li>
-            <li>{t('setup.fact.characters')}</li>
-          </ul>
-          <div className={styles.links}>
-            <a href={PAGE_HASH.rules}>{t('nav.rules')} →</a>
-            <a href={PAGE_HASH.cards}>{t('nav.cards')} →</a>
-          </div>
-          <div className={styles.decor} aria-hidden="true">
-            <span style={{ background: 'var(--fire)' }} />
-            <span style={{ background: 'var(--earth)' }} />
-            <span style={{ background: 'var(--air)' }} />
-            <span style={{ background: 'var(--water)' }} />
+          <div className={styles.tableau} aria-hidden="true">
+            <Board pieces={ELEMENTS.flatMap((el, i) =>
+              choice.seats[el] === 'off' ? [] : [{ id: el, element: el, sign: [8, 4, 10, 1][i]! }]
+            )} />
+            <div className={styles.fan}>
+              {(['magician', 'empress', 'fool', 'justice', 'hermit'] as const).map((id, i) => (
+                <div className={styles.print} key={id} style={{ ['--i' as string]: i - 2 }}>
+                  <CardArt id={id} alt="" eager />
+                  <span>{t(`card.${id}`)}</span>
+                </div>
+              ))}
+            </div>
           </div>
         </section>
 
         <section className={styles.panel} aria-labelledby="setup-players">
           <h2 id="setup-players" className={styles.heading}>
-            <NumberBox n="01" /> {t('setup.players')}
+            <span>01</span> {t('setup.players')}
           </h2>
-          <p className={styles.hint}>{t('setup.playersHint')}</p>
+          <p className={styles.hint}>{t('setup.fact.players')}</p>
           <ul className={styles.seats}>
-            {ELEMENTS.map((el, i) => {
+            {ELEMENTS.map((el) => {
               const mode = choice.seats[el];
               return (
                 <li key={el} className={mode === 'off' ? `${styles.seat} ${styles.seatOff}` : styles.seat}>
                   <span className={styles.seatBar} style={{ background: ELEMENT_COLOR[el] }} />
-                  <Piece element={el} size={46} />
-                  <span className={styles.seatName}>
-                    <span className={styles.seatOrder}>{i + 1}</span>
-                    {t(`player.${el}`)}
-                  </span>
+                  <Piece element={el} size={40} />
+                  <span className={styles.seatName}>{t(`player.${el}`)}</span>
                   <Segmented<SeatMode>
                     label={t(`player.${el}`)}
                     value={mode}
@@ -156,7 +148,7 @@ export function Setup({ onStart }: { onStart: (choice: SetupChoice) => void }) {
           {!valid && <p className={styles.error}>{t('setup.needPlayers')}</p>}
 
           <h2 className={styles.heading}>
-            <NumberBox n="02" /> {t('setup.laps')}
+            <span>02</span> {t('setup.laps')}
           </h2>
           <div className={styles.row}>
             <Segmented<number>
@@ -165,9 +157,10 @@ export function Setup({ onStart }: { onStart: (choice: SetupChoice) => void }) {
               onChange={(laps) => setChoice((c) => ({ ...c, laps }))}
               options={[1, 2, 3].map((v) => ({ value: v, label: t('setup.lapCount', { n: v }) }))}
             />
-            <span className={styles.hint}>{t('setup.lapsHint')}</span>
+            <span className={styles.hint}>{choice.laps === 3 && n === 3 ? t('setup.fact.time') : t('setup.lapsHint')}</span>
           </div>
 
+          <p className={styles.hint}>{t('setup.fact.characters')}</p>
           <details className={styles.advanced}>
             <summary>{t('setup.advanced')}</summary>
             <label className={styles.seedLabel}>
@@ -184,8 +177,9 @@ export function Setup({ onStart }: { onStart: (choice: SetupChoice) => void }) {
           </details>
 
           <div className={styles.startRow}>
-            <Button variant="primary" size="lg" onClick={start} disabled={!valid} reason={valid ? undefined : t('setup.needPlayers')}>
+            <Button variant="primary" size="lg" onClick={start} disabled={!valid}>
               {t('setup.start')}
+              <svg width="48" height="20" viewBox="0 0 48 20" aria-hidden="true"><path d="M0 9H28V1L48 10 28 19V11H0Z" fill="currentColor" /></svg>
             </Button>
             <span className={styles.hint}>{t('setup.orderHint')}</span>
           </div>

@@ -53,8 +53,8 @@ export function Hand({ s, viewer, clickable, dimmed, selected, onCard, hint }: P
   return (
     <section className={styles.handBar} aria-label={t('game.hand')} ref={bar}>
       <div className={styles.handTitle}>
-        <h2 className={styles.panelTitle}>{me ? t('game.yourHand', { player: t(`player.${me.element}`) }) : watching ? t('game.watching') : t('game.handHidden')}</h2>
-        {hint && <p className={styles.handHint}>{hint}</p>}
+        <h2>{me ? t('game.yourHand', { player: t(`player.${me.element}`) }) : watching ? t('game.watching') : t('game.handHidden')}</h2>
+        {hint && <p>{hint}</p>}
       </div>
       <div className={styles.handCards} style={{ ['--hand-n' as string]: me?.hand.length ?? 0 }}>
         {me
@@ -87,8 +87,8 @@ export function Hand({ s, viewer, clickable, dimmed, selected, onCard, hint }: P
       )}
       <div className={styles.piles}>
         <figure className={styles.pile}>
-          <CardBack count={s.deck.length} />
-          <figcaption>{t('game.deck')}</figcaption>
+          <CardBack />
+          <figcaption>{t('game.deck')} {s.deck.length}</figcaption>
         </figure>
         <figure className={styles.pile}>
           {top !== undefined ? <MiniCard id={cardDef(top)} /> : <div className={styles.emptyPile} />}

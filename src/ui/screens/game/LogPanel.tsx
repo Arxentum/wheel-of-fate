@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { GameEvent, GameState, PlayerId } from '../../../engine';
+import { ElementIcon } from '../../components/ElementIcon';
 import { ELEMENT_COLOR } from '../../art/colors';
 import type { LogItem } from '../../game/controller';
 import { describeEvent, playerName } from '../../game/logText';
@@ -10,7 +11,7 @@ const MAX_ITEMS = 400;
 const FILTER_KEY = 'wof.logKey';
 const OPEN_KEY = 'wof.logOpen';
 /** Lines standing in the folded log. */
-const LATEST = 4;
+const LATEST = 3;
 
 /** Events worth seeing when only the key events are shown. */
 function isKey(e: GameEvent): boolean {
@@ -100,6 +101,7 @@ export function LogPanel({ s, items }: { s: GameState; items: LogItem[] }) {
         style={p !== undefined ? { ['--who' as string]: ELEMENT_COLOR[s.players[p]!.element] } : undefined}
         data-tone={tone(event)}
       >
+        {p !== undefined && <ElementIcon className={styles.logIcon} element={s.players[p]!.element} size={14} />}
         {text}
       </p>
     );
@@ -138,7 +140,8 @@ export function LogPanel({ s, items }: { s: GameState; items: LogItem[] }) {
 
   return (
     <section className={open ? `${styles.log} ${styles.logOpen}` : styles.log} aria-label={t('game.log')}>
-      <span className={styles.logTools}>
+      <div className={styles.logTools}>
+        <h2>{t('game.log')}</h2>
         {open && (
           <button type="button" className={keyOnly ? `${styles.logFilter} ${styles.logFilterOn}` : styles.logFilter} aria-pressed={keyOnly} onClick={toggle}>
             {t('game.logKey')}
@@ -147,7 +150,7 @@ export function LogPanel({ s, items }: { s: GameState; items: LogItem[] }) {
         <button type="button" className={styles.logFilter} aria-expanded={open} onClick={fold}>
           {open ? t('game.logLess') : t('game.logMore')}
         </button>
-      </span>
+      </div>
       <div className={styles.logList} aria-live="polite">
         {body}
       </div>

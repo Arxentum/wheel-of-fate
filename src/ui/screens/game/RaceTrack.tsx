@@ -8,15 +8,15 @@ import { useLang } from '../../hooks/useLang';
 import styles from './Game.module.css';
 
 /** Drawn in screen pixels, so words and pieces keep their size whatever the board's width. */
-const H = 72;
+const H = 56;
 const START_W = 36;
 const X0 = 42;
 const END_ROOM = 26;
-const STRIP_Y = 36;
-const STRIP_H = 12;
-const PIECE_Y = 17;
-const PIECE_R = 10;
-const LABEL_Y = 65;
+const STRIP_Y = 26;
+const STRIP_H = 9;
+const PIECE_Y = 12;
+const PIECE_R = 8.5;
+const LABEL_Y = 51;
 
 interface Props {
   s: GameState;
@@ -48,6 +48,7 @@ export function RaceTrack({ s, pieces, active }: Props) {
   const x1 = w - END_ROOM;
   const cw = (x1 - X0) / finish;
   const progress = s.players.map((p) => pieces[p.id] ?? p.progress);
+  const furthest = Math.max(...progress);
   const marks = raceMarks(progress, finish);
   const cellX = (cell: number) => (cell === 0 ? X0 - START_W / 2 : X0 + (cell - 0.5) * cw);
   // Pieces close together stand apart (in order), each pinned to its own cell.
@@ -71,7 +72,7 @@ export function RaceTrack({ s, pieces, active }: Props) {
           {t('board.start')}
         </text>
 
-        {/* One cell per space, coloured like its sign */}
+        {/* Colour the track up to the leader */}
         {Array.from({ length: finish }, (_, i) => (
           <rect
             key={i}
@@ -79,12 +80,11 @@ export function RaceTrack({ s, pieces, active }: Props) {
             y={STRIP_Y}
             width={cw}
             height={STRIP_H}
-            fill={ELEMENT_COLOR[cellElement(i + 1)]}
+            fill={i < furthest ? ELEMENT_COLOR[cellElement(i + 1)] : '#d4c8b6'}
             stroke="var(--paper)"
             strokeWidth={cw > 10 ? 1.5 : 1}
           />
         ))}
-        <rect x={X0} y={STRIP_Y} width={x1 - X0} height={STRIP_H} fill="none" stroke="rgb(110 86 56 / 35%)" strokeWidth={1} />
 
         {/* Where each new lap begins */}
         {Array.from({ length: laps - 1 }, (_, i) => {
@@ -101,9 +101,9 @@ export function RaceTrack({ s, pieces, active }: Props) {
 
         {/* The finish: a chequered post */}
         {Array.from({ length: 12 }, (_, i) => (
-          <rect key={i} x={x1 + (i % 2) * 5} y={STRIP_Y - 8 + Math.floor(i / 2) * 5} width={5} height={5} fill={(i + Math.floor(i / 2)) % 2 ? 'var(--paper)' : 'var(--ink)'} />
+          <rect key={i} x={x1 + (i % 2) * 5} y={STRIP_Y - 8 + Math.floor(i / 2) * 4} width={5} height={4} fill={(i + Math.floor(i / 2)) % 2 ? 'var(--paper)' : 'var(--ink)'} />
         ))}
-        <rect x={x1} y={STRIP_Y - 8} width={10} height={30} fill="none" stroke="#3a322b" strokeWidth={1} />
+        <rect x={x1} y={STRIP_Y - 8} width={10} height={24} fill="none" stroke="#3a322b" strokeWidth={1} />
         <text x={x1 + 10} y={LABEL_Y} textAnchor="end" className={s.finalRound && !s.result ? `${styles.raceLabel} ${styles.raceFinal}` : styles.raceLabel}>
           {t('over.finish')}
         </text>

@@ -45,8 +45,17 @@ export function BoardStage({ s, activePlayer, pieces, spotlight, dice, selectabl
       <EmoteBubbles bubbles={bubbles} />
       <div className={styles.centre} aria-live="polite">
         {spotlight && (
-          <div key={`${spotlight.p}-${spotlight.face}-${spotlight.kind}`} className={styles.spot}>
-            <div className={styles.spotArt} style={{ borderColor: ELEMENT_COLOR[s.players[spotlight.p]!.element] }}>
+          <div key={`${spotlight.p}-${spotlight.face}-${spotlight.kind}`} className={styles.spot}
+            data-skill={spotlight.kind === 'skill'} style={{ ['--caster' as string]: ELEMENT_COLOR[s.players[spotlight.p]!.element] }}>
+            {spotlight.kind === 'skill' && (
+              <svg className={styles.rays} viewBox="-100 -100 200 200" aria-hidden="true">
+                {Array.from({ length: 12 }, (_, i) => (
+                  <path key={i} transform={`rotate(${30 * i})`} d={i % 3 ? 'M-2 -52 0 -78 2 -52Z' : 'M-4 -58 0 -96 4 -58Z'} />
+                ))}
+                <circle r={64} fill="none" stroke="currentColor" strokeDasharray="1 4" />
+              </svg>
+            )}
+            <div className={styles.spotArt}>
               <CardArt id={splitFace(spotlight.face)[0]} alt="" eager />
               {splitFace(spotlight.face)[1] === 'reversed' && <span className={styles.spotRev}>▼</span>}
             </div>
@@ -60,20 +69,31 @@ export function BoardStage({ s, activePlayer, pieces, spotlight, dice, selectabl
         )}
         {dice && (
           <div key={dice.n} className={styles.dice} title={t('game.dice')}>
-            {dice.mode === 'slowed' ? (
-              <span className={styles.die}>1</span>
-            ) : dice.dice.length === 0 ? (
-              <span className={styles.die}>{dice.value}</span>
-            ) : (
-              dice.dice.map((d, i) => (
-                <span key={i} className={d === dice.value ? styles.die : `${styles.die} ${styles.dieLow}`}>
-                  {d}
-                </span>
-              ))
-            )}
+            {(dice.dice.length && dice.mode !== 'slowed' ? dice.dice : [dice.value]).map((value, i) => (
+              <FateDie key={i} value={value} low={value !== dice.value} />
+            ))}
           </div>
         )}
       </div>
     </div>
+  );
+}
+
+/** Opposite faces repeat on the three-value fate die. Rest on the actual roll. */
+function FateDie({ value, low }: { value: number; low: boolean }) {
+  return (
+    <span className={low ? `${styles.die} ${styles.dieLow}` : styles.die} role="img" aria-label={String(value)}>
+      <span className={styles.cube} aria-hidden="true">
+        {['rotateY(0deg)', 'rotateX(90deg)', 'rotateY(90deg)', 'rotateY(180deg)', 'rotateX(-90deg)', 'rotateY(-90deg)'].map((turn, i) => {
+          const dots = (value - 1 + i) % 3 + 1;
+          return (
+            <span className={styles.facet} key={turn} style={{ transform: `${turn} translateZ(var(--half))` }}>
+              {dots > 1 && <><i /><i /></>}
+              {dots !== 2 && <b />}
+            </span>
+          );
+        })}
+      </span>
+    </span>
   );
 }

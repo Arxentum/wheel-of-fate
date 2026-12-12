@@ -5,7 +5,7 @@
  */
 :root {
   /* The table, the ivory float of cards, panels and buttons, the warm stone of grooves. */
-  --bg: #f4f0e8;
+  --bg: #faf6f2;
   --paper: #fcfbf8;
   --cream: #eae4d8;
   --ink: #221e1b;
@@ -32,6 +32,7 @@
   --shadow-3: 0 2px 6px rgb(70 50 30 / 8%), 0 22px 48px -14px rgb(70 50 30 / 32%);
 
   --font-zh: 'Noto Sans TC Variable', 'Noto Sans TC', sans-serif;
+  --font-print: 'Times New Roman', 'Noto Serif TC', PMingLiU, var(--font-zh);
   --font-title: 'Anton', var(--font-zh);
   --font-body: 'Archivo Narrow', var(--font-zh);
   --font-label: 'Barlow Condensed', var(--font-zh);

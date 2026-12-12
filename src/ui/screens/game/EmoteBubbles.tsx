@@ -7,7 +7,7 @@ import styles from './Game.module.css';
 /** Emote bubbles over the pieces (inside the board's box, positioned in percent). */
 export function EmoteBubbles({ bubbles }: { bubbles: readonly Bubble[] }) {
   const { t } = useLang();
-  const left = (x: number) => `${((x - VIEW.x) / VIEW.w) * 100}%`;
+  const left = (x: number) => `clamp(68px, ${((x - VIEW.x) / VIEW.w) * 100}%, 100% - 68px)`;
   const top = (y: number) => `${((y - VIEW.y) / VIEW.h) * 100}%`;
   return (
     <>
